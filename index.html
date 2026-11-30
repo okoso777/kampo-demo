@@ -1,173 +1,137 @@
 <!doctype html>
-
 <html lang="ja">
-
 <head>
-
   <meta charset="utf-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
   <title>漢方問診デモ</title>
-
   <style>
-
-    body {
-
-      margin: 0;
-
-      background: #f5f7f3;
-
-      color: #1c3029;
-
-      font: 17px/1.6 system-ui, sans-serif;
-
-    }
-
-    main {
-
-      max-width: 480px;
-
-      margin: auto;
-
-      padding: 24px;
-
-    }
-
-    label { display: block; margin-top: 16px; }
-
-    select, button {
-
-      display: block;
-
-      box-sizing: border-box;
-
-      width: 100%;
-
-      margin-top: 6px;
-
-      padding: 12px;
-
-      border: 1px solid #82958c;
-
-      border-radius: 8px;
-
-      background: white;
-
-      color: inherit;
-
-      font: inherit;
-
-    }
-
-    button {
-
-      margin-top: 24px;
-
-      background: #245b49;
-
-      color: white;
-
-    }
-
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f0f5f0; color: #162e24; font: 17px/1.6 system-ui, sans-serif; }
+    main { max-width: 560px; margin: 0 auto; padding: 24px 16px; }
+    h1 { margin: 0; font-size: 1.65rem; }
+    h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    p { margin: 8px 0; }
+    .panel { margin: 18px 0; padding: 20px; background: white; border: 1px solid #ccd9d0; border-radius: 12px; }
+    label { display: block; margin-bottom: 14px; font-weight: 600; }
+    select, button { display: block; width: 100%; margin-top: 5px; padding: 10px; border: 1px solid #758980; border-radius: 8px; background: white; color: inherit; font: inherit; }
+    button { margin-top: 18px; background: #245b49; color: white; font-weight: 700; cursor: pointer; }
+    a { color: #245b49; }
     #result { white-space: pre-line; }
-
+    #result:empty { margin: 0; }
+    footer { font-size: .9rem; }
   </style>
-
 </head>
-
 <body>
-
   <main>
-
     <h1>漢方問診デモ</h1>
-
-    <h2>頭痛</h2>
-
-    <form id="questionnaire">
-
-      <label>痛みの性状
-
-        <select name="pain">
-
-          <option>未確認</option>
-
-          <option>ズキズキする</option>
-
-          <option>締め付けられる</option>
-
-          <option>その他</option>
-
+    <p>架空症例で、添付資料の方剤の使い分けを確認する学習用デモです。</p>
+    <form id="questionnaire" class="panel">
+      <label for="topic">主訴
+        <select id="topic">
+          <option value="headache">頭痛</option>
+          <option value="rhinitis">鼻炎</option>
+          <option value="cough">咳・痰</option>
         </select>
-
       </label>
-
-      <label>冷え
-
-        <select name="cold">
-
-          <option>未確認</option>
-
-          <option>あり</option>
-
-          <option>なし</option>
-
-        </select>
-
-      </label>
-
-      <label>虚実（医師の所見）
-
-        <select name="pattern">
-
-          <option>未確認</option>
-
-          <option>虚証</option>
-
-          <option>虚実間証</option>
-
-          <option>実証</option>
-
-        </select>
-
-      </label>
-
-      <button type="submit">入力内容を確認</button>
-
+      <div id="questions"></div>
+      <button type="submit">漢方薬の候補を表示</button>
     </form>
-
-    <p id="result" role="status"></p>
-
+    <section class="panel" aria-labelledby="result-title">
+      <h2 id="result-title">結果</h2>
+      <p id="result" role="status" aria-atomic="true">主訴と所見を選んでください。</p>
+    </section>
+    <footer>候補は資料上の比較例です。診断や処方の決定には診察と製品ごとの情報確認が必要です。 <a href="https://www.pmda.go.jp/PmdaSearch/iyakuSearch/">PMDAの電子添文検索</a></footer>
   </main>
+  <script>
+    const topics = {
+      headache: {
+        pages: "頭痛（p.12–13）",
+        questions: [
+          { id: "pain", label: "痛みの性状", options: ["ズキズキする", "締め付けられる", "その他"] },
+          { id: "cold", label: "冷え", options: ["あり", "なし"] },
+          { id: "pattern", label: "虚実（医師の所見）", options: ["虚証", "虚実間証", "実証"] }
+        ],
+        rules: [
+          { when: { pain: "ズキズキする", cold: "あり" }, name: "呉茱萸湯" },
+          { when: { pain: "ズキズキする", cold: "なし" }, name: "五苓散" },
+          { when: { pain: "締め付けられる", cold: "なし" }, name: "釣藤散" },
+          { when: { pain: "その他", cold: "なし" }, name: "川芎茶調散" }
+        ]
+      },
+      rhinitis: {
+        pages: "鼻炎（p.32–33）",
+        questions: [
+          { id: "mucus", label: "鼻汁の性状", options: ["水っぽい", "水っぽい〜やや粘る", "粘る・膿性"] },
+          { id: "finding", label: "目立つ症状・所見", options: ["水っぽい鼻水が主体", "急性〜亜急性の鼻づまりが主体", "鼻づまり・後鼻漏が主体", "副鼻腔や扁桃の炎症を診察で確認"] }
+        ],
+        rules: [
+          { when: { mucus: "水っぽい", finding: "水っぽい鼻水が主体" }, name: "小青竜湯" },
+          { when: { mucus: "水っぽい〜やや粘る", finding: "急性〜亜急性の鼻づまりが主体" }, name: "葛根湯加川芎辛夷" },
+          { when: { mucus: "粘る・膿性", finding: "鼻づまり・後鼻漏が主体" }, name: "辛夷清肺湯" },
+          { when: { mucus: "粘る・膿性", finding: "副鼻腔や扁桃の炎症を診察で確認" }, name: "荊芥連翹湯" }
+        ]
+      },
+      cough: {
+        pages: "咳・痰（p.36–37）",
+        questions: [
+          { id: "phlegm", label: "咳と痰の性状", options: ["透明で水っぽい痰", "黄色で粘りの強い痰", "白色で粘りの強い痰", "乾いた咳・痰が少ない"] },
+          { id: "finding", label: "経過や随伴症状", options: ["発症初期で水っぽい鼻水もある", "咳が長引き、痰が多く切れにくい", "発熱が長引き、咳・痰と不眠がある", "喉がイガイガして咳き込む"] }
+        ],
+        rules: [
+          { when: { phlegm: "透明で水っぽい痰", finding: "発症初期で水っぽい鼻水もある" }, name: "小青竜湯" },
+          { when: { phlegm: "黄色で粘りの強い痰", finding: "咳が長引き、痰が多く切れにくい" }, name: "清肺湯" },
+          { when: { phlegm: "白色で粘りの強い痰", finding: "発熱が長引き、咳・痰と不眠がある" }, name: "竹茹温胆湯" },
+          { when: { phlegm: "乾いた咳・痰が少ない", finding: "喉がイガイガして咳き込む" }, name: "麦門冬湯" }
+        ]
+      }
+    };
 
-<script>
-  const form = document.querySelector("#questionnaire");
-  const result = document.querySelector("#result");
+    const topicSelect = document.querySelector("#topic");
+    const form = document.querySelector("#questionnaire");
+    const questions = document.querySelector("#questions");
+    const result = document.querySelector("#result");
 
-  const candidates = {
-    "ズキズキする": { "あり": "呉茱萸湯", "なし": "五苓散" },
-    "締め付けられる": { "なし": "釣藤散" },
-    "その他": { "なし": "川芎茶調散" }
-  };
+    function renderQuestions() {
+      const topic = topics[topicSelect.value];
+      questions.replaceChildren();
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
+      for (const question of topic.questions) {
+        const label = document.createElement("label");
+        label.textContent = question.label;
+        const select = document.createElement("select");
+        select.name = question.id;
+        for (const option of ["未確認", ...question.options]) {
+          select.add(new Option(option, option));
+        }
+        label.append(select);
+        questions.append(label);
+      }
 
-    const answers = new FormData(form);
-    const pain = answers.get("pain");
-    const cold = answers.get("cold");
-    const pattern = answers.get("pattern");
-    const candidate = candidates[pain]?.[cold] ?? "追加確認が必要";
+      result.textContent = "所見を選んで候補を表示してください。";
+    }
 
-    result.textContent = [
-      `痛みの性状　${pain}`,
-      `冷え　${cold}`,
-      `虚実　${pattern}`,
-      `漢方薬の候補（資料上）　${candidate}`
-    ].join("\n");
-  });
-</script>
+    topicSelect.addEventListener("change", renderQuestions);
+    questions.addEventListener("change", () => {
+      result.textContent = "入力を変更しました。候補を表示し直してください。";
+    });
 
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const topic = topics[topicSelect.value];
+      const answers = new FormData(form);
+      const matches = topic.rules.filter((rule) =>
+        Object.entries(rule.when).every(([id, value]) => answers.get(id) === value)
+      );
+
+      const lines = topic.questions.map(({ id, label }) => label + "　" + answers.get(id));
+      lines.push(matches.length
+        ? "漢方薬の候補（資料上）　" + matches.map((rule) => rule.name).join("、")
+        : "漢方薬の候補（資料上）　追加確認が必要");
+      lines.push("参照資料　" + topic.pages);
+      result.textContent = lines.join("\n");
+    });
+
+    renderQuestions();
+  </script>
 </body>
-
 </html>
