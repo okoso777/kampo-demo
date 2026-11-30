@@ -140,33 +140,33 @@
 
   </main>
 
-  <script>
+<script>
+  const form = document.querySelector("#questionnaire");
+  const result = document.querySelector("#result");
 
-    const form = document.querySelector("#questionnaire");
+  const candidates = {
+    "ズキズキする": { "あり": "呉茱萸湯", "なし": "五苓散" },
+    "締め付けられる": { "なし": "釣藤散" },
+    "その他": { "なし": "川芎茶調散" }
+  };
 
-    const result = document.querySelector("#result");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
 
-    form.addEventListener("submit", (event) => {
+    const answers = new FormData(form);
+    const pain = answers.get("pain");
+    const cold = answers.get("cold");
+    const pattern = answers.get("pattern");
+    const candidate = candidates[pain]?.[cold] ?? "追加確認が必要";
 
-      event.preventDefault();
-
-      const answers = new FormData(form);
-
-      result.textContent = [
-
-        `痛みの性状　${answers.get("pain")}`,
-
-        `冷え　${answers.get("cold")}`,
-
-        `虚実　${answers.get("pattern")}`,
-
-        "参照資料　頭痛（p.12–13）"
-
-      ].join("\n");
-
-    });
-
-  </script>
+    result.textContent = [
+      `痛みの性状　${pain}`,
+      `冷え　${cold}`,
+      `虚実　${pattern}`,
+      `漢方薬の候補（資料上）　${candidate}`
+    ].join("\n");
+  });
+</script>
 
 </body>
 
