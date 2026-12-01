@@ -16,7 +16,9 @@
     select, button { display: block; width: 100%; margin-top: 5px; padding: 10px; border: 1px solid #758980; border-radius: 8px; background: white; color: inherit; font: inherit; }
     button { margin-top: 18px; background: #245b49; color: white; font-weight: 700; cursor: pointer; }
     a { color: #245b49; }
-    #result { white-space: pre-line; }
+    #result { white-space: pre-line; text-align: center; font-size: clamp(26px, 7vw, 32px); font-weight: 750; color: #245b49; line-height: 1.65; margin: 18px 0 8px; overflow-wrap: anywhere; }
+    .panel[aria-labelledby="result-title"] { text-align: center; padding: 30px 16px; }
+    #result-title { text-align: center; color: #245b49; font-size: 1.1rem; }
     #result:empty { margin: 0; }
     footer { font-size: .9rem; }
   
