@@ -34,6 +34,12 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     .guide-step input { margin-top: 5px; accent-color: #245b49; }
     .guide-step small { display: block; color: #42574c; font-size: 14px; font-weight: 400; }
     .guide-step aside { margin-top: 14px; padding: 12px; border-radius: 8px; background: #edf3ed; font-size: 14px; }
+    #comparison { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid #ccd9d0; text-align: left; }
+    #comparison h3 { margin: 0 0 6px; font-size: 1.08rem; }
+    #comparison-summary, #comparison-list { font-size: .9rem; }
+    #comparison-list { margin: 12px 0; padding-left: 1.5em; }
+    #comparison-list li { margin-bottom: 12px; padding-left: 4px; }
+    #comparison-list small { display: block; color: #315949; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -64,13 +70,19 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         </div>
         <aside><strong>選ぶときのヒント</strong><br>普段は寒がりでも、今回はほてりが気になるなら、今の感じ方を選んでください。</aside>
       </fieldset>
-      <p class="note">体質の回答は参考情報です。現時点では漢方薬候補の判定条件には追加していません。</p>
+      <p class="note">一部の症状では、体力や冷え・ほてりの回答と共通点がある資料例を、結果画面の比較欄で先に表示します。</p>
       <div id="questions"></div>
       <button type="submit">漢方薬の候補を表示</button>
     </form>
     <section class="panel" aria-labelledby="result-title">
       <h2 id="result-title">方剤</h2>
       <p id="result" role="status" aria-atomic="true">主訴と所見を選んでください。</p>
+      <section id="comparison" aria-labelledby="comparison-title" hidden>
+        <h3 id="comparison-title">同じ症状の資料例を比較</h3>
+        <p id="comparison-summary"></p>
+        <ol id="comparison-list"></ol>
+        <p id="comparison-source" class="note"></p>
+      </section>
     </section>
     <div id="navigation"><button id="prev" type="button">戻る</button><button id="next" type="button">次へ進む</button></div><footer>表示は資料に基づく学習上の比較例です。実際の症状は医療機関で評価し、処方時は製品ごとの電子添文を確認してください。 <a href="https://www.pmda.go.jp/PmdaSearch/iyakuSearch/">PMDAの電子添文検索</a></footer>
   </main>
@@ -125,10 +137,10 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         ["冷えや胃腸虚弱があり、だるさを伴う", "半夏白朮天麻湯"]
       ]],
       [3, "冷えに伴う諸症状", "20–21", [
-        ["手足が冷え、疲れやすく、むくみを伴う", "当帰芍薬散"],
+        ["手足が冷え、疲れやすく、むくみを伴う", "当帰芍薬散", ["cold", "fatigue"]],
         ["寒さで手足が冷えて痛み、しもやけがある", "当帰四逆加呉茱萸生姜湯"],
         ["手足の冷えやほてりがあり、唇が乾きやすい", "温経湯"],
-        ["腰から下が冷え、下肢のしびれや夜間頻尿がある", "牛車腎気丸"]
+        ["腰から下が冷え、下肢のしびれや夜間頻尿がある", "牛車腎気丸", ["cold"]]
       ]],
       [4, "かぜの諸症状", "24–25", [
         ["初期に強い悪寒・発熱・関節痛があり、汗が出ていない", "麻黄湯"],
@@ -302,16 +314,16 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         ["心身ともに疲れているのに寝つけない", "酸棗仁湯"]
       ]],
       [36, "月経不順・月経困難", "152–153", [
-        ["比較的体力があり、のぼせと便秘を伴う", "桃核承気湯"],
+        ["比較的体力があり、のぼせと便秘を伴う", "桃核承気湯", ["heat"]],
         ["赤ら顔、頭痛、肩こりなどの瘀血所見がある", "桂枝茯苓丸"],
-        ["冷え、だるさ、むくみが目立つ", "当帰芍薬散"],
-        ["手足がほてり、唇の乾きや皮膚の乾燥を伴う", "温経湯"]
+        ["冷え、だるさ、むくみが目立つ", "当帰芍薬散", ["cold"]],
+        ["手足がほてり、唇の乾きや皮膚の乾燥を伴う", "温経湯", ["heat"]]
       ]],
       [37, "更年期障害", "156–157", [
         ["上半身がのぼせ、下半身が冷え、肩こりがある", "桂枝茯苓丸"],
-        ["のぼせや発汗に、不眠・イライラを伴う", "加味逍遙散"],
-        ["手足の冷え、疲れやすさ、めまいが目立つ", "当帰芍薬散"],
-        ["手足がほてり、唇や皮膚が乾燥する", "温経湯"]
+        ["のぼせや発汗に、不眠・イライラを伴う", "加味逍遙散", ["heat"]],
+        ["手足の冷え、疲れやすさ、めまいが目立つ", "当帰芍薬散", ["cold", "fatigue"]],
+        ["手足がほてり、唇や皮膚が乾燥する", "温経湯", ["heat"]]
       ]],
       [38, "高齢者・体力が低下した人の症状", "160–161", [
         ["食欲がなく、胃もたれとだるさがある", "六君子湯"],
@@ -341,9 +353,10 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
           label: "資料に近い架空症例を選ぶ",
           options: examples.map(([description]) => description)
         }],
-        rules: examples.map(([description, name]) => ({
+        rules: examples.map(([description, name, features = []]) => ({
           when: { example: description },
-          name
+          name,
+          features
         }))
       }]);
     }
@@ -355,6 +368,46 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     const form = document.querySelector("#questionnaire");
     const questions = document.querySelector("#questions");
     const result = document.querySelector("#result");
+
+    const comparison = document.querySelector("#comparison");
+    const comparisonList = document.querySelector("#comparison-list");
+    const comparisonSummary = document.querySelector("#comparison-summary");
+    const comparisonSource = document.querySelector("#comparison-source");
+
+    function renderComparison(topic, answers) {
+      const markers = [];
+      if (answers.get("constitution") === "疲れやすく、休みたくなる") {
+        markers.push(["fatigue", "疲れやすさ"]);
+      }
+
+      const thermal = answers.get("thermal");
+      if (thermal === "冷えが気になる") markers.push(["cold", "冷え"]);
+      if (thermal === "ほてりが気になる") markers.push(["heat", "ほてり"]);
+
+      const examples = topic.rules.map(rule => ({
+        rule,
+        common: markers.filter(([feature]) => rule.features.includes(feature))
+      }));
+      examples.sort((left, right) => right.common.length - left.common.length);
+
+      comparisonSummary.textContent = examples.some(example => example.common.length)
+        ? "回答と資料例の共通点が多い順に表示しています。"
+        : "今回の回答で順番を変える共通点がなかったため、資料例を元の順番で表示しています。";
+      comparisonSource.textContent = "参照資料 " + topic.pages;
+      comparisonList.replaceChildren(...examples.map(({ rule, common }) => {
+        const item = document.createElement("li");
+        const name = document.createElement("strong");
+        name.textContent = rule.name;
+        item.append(name, document.createElement("br"), rule.when.example);
+        if (common.length) {
+          const annotation = document.createElement("small");
+          annotation.textContent = "回答との共通点 " + common.map(([, label]) => label).join("・");
+          item.append(annotation);
+        }
+        return item;
+      }));
+      comparison.hidden = false;
+    }
 
     function renderQuestions() {
       const topic = topics.get(topicSelect.value);
@@ -393,6 +446,11 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       const matches = topic.rules.filter((rule) =>
         Object.entries(rule.when).every(([id, value]) => answers.get(id) === value)
       );
+
+      comparison.hidden = true;
+      if (matches.length && topic.rules.some(rule => rule.features?.length)) {
+        renderComparison(topic, answers);
+      }
 
       result.textContent = matches.length
         ? [...new Set(matches.map(rule => rule.name))].join("、")
