@@ -45,12 +45,34 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     #comparison-list { margin: 12px 0; padding-left: 1.5em; }
     #comparison-list li { margin-bottom: 12px; padding-left: 4px; }
     #comparison-list small { display: block; color: #315949; font-weight: 600; }
+
+    .pro-switch { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:14px 0; padding:12px; background:white; border-radius:12px; cursor:pointer; }
+    .pro-switch input { appearance:none; width:58px; height:30px; flex:none; border-radius:20px; background:#687972; cursor:pointer; margin:0; position:relative; }
+    .pro-switch input::after { content:""; position:absolute; width:22px; height:22px; border-radius:50%; background:white; top:4px; left:4px; }
+    .pro-switch input:checked { background:#245b49; }
+    .pro-switch input:checked::after { left:32px; }
+    #stepnav span { overflow-wrap:anywhere; }
+    .abdomen-map { position:relative; width:min(100%,340px); aspect-ratio:1/1.04; margin:8px auto; }
+    .abdomen-map canvas { position:absolute; width:100%; height:100%; }
+    .abdomen-map button { position:absolute; width:auto; min-height:44px; margin:0; padding:5px 7px; transform:translate(-50%,-50%); background:#fff; color:#245b49; font-size:.8rem; white-space:nowrap; }
+    .abdomen-map button[aria-pressed=true], #abdomen .wall-button[aria-pressed=true] { background:#245b49; color:#fff; }
+    #abdomen .has-findings::after { content:" ✓"; }
+    #abdomen .wall-button { background:#fff; color:#245b49; margin:4px 0 14px; }
+    #abdomen-options label { margin:0; }
+    #abdomen-result { margin-top:20px; padding-top:16px; border-top:1px solid #ccd9d0; text-align:left; }
+    #abdomen-matches small { display:block; }
+    #abdomen-matches li { margin-bottom:10px; }
 </style>
 </head>
 <body>
   <main>
     <header><h1>🌿 漢方ナビ</h1><p>あなたの体質と症状に寄り添う</p></header>
     <p>全39章の資料を、架空症例で確認する学習用デモです。</p>
+
+    <label class="pro-switch" id="pro-switch">
+      <span>プロフェッショナルモード <small id="pro-state" aria-hidden="true">オフ</small></span>
+      <input id="pro-mode" type="checkbox" role="switch">
+    </label>
     <nav id="stepnav" aria-label="進行状況"></nav><section id="sympage" class="panel"><h2>どのような症状がありますか？</h2><p>主な症状を1つ選択してください。</p><input id="symsearch" placeholder="症状を検索する" aria-label="症状を検索"><div id="symgrid"></div></section><form id="questionnaire" class="panel">
       <select id="topic" hidden aria-hidden="true" tabindex="-1"></select>
       <h2 id="chosenTopic"></h2>
@@ -78,10 +100,40 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       <p class="note">結果画面に、性状に対応する方剤と回答ごとの資料例を表示します。</p>
       <div id="questions"></div>
     </form>
+
+    <section class="panel" id="abdomen" aria-labelledby="abdomen-title" hidden>
+      <h2 id="abdomen-title">腹診</h2>
+      <p>イラストで部位をタップし、所見を選んでください。複数の部位を入力できます。</p>
+      <p class="note">正面図。右・左は患者側です。</p>
+      <div class="abdomen-map">
+        <canvas id="abdomen-figure" width="680" height="708" aria-hidden="true"></canvas>
+        <button type="button" data-region="chest" style="left:50%;top:16%">胸骨下部</button>
+<button type="button" data-region="epigastric" style="left:50%;top:33%">心窩部</button>
+<button type="button" data-region="rightRib" style="left:23%;top:47%">右季肋部</button>
+<button type="button" data-region="leftRib" style="left:77%;top:47%">左季肋部</button>
+<button type="button" data-region="navel" style="left:50%;top:61%">臍周囲</button>
+<button type="button" data-region="lower" style="left:38%;top:81%">下腹部</button>
+<button type="button" data-region="leftLower" style="left:72%;top:78%">左下腹部</button>
+      </div>
+      <button class="wall-button" type="button" data-region="wall">腹部全体（腹力・腹壁）</button>
+      <fieldset>
+        <legend id="abdomen-region">部位を選択</legend>
+        <label id="abdomen-strength" hidden>腹力<select><option value="">未入力</option></select></label>
+        <div class="choices" id="abdomen-options"></div>
+      </fieldset>
+      <button type="button" id="finish-abdomen">結果を見る</button>
+    </section>
     <section class="panel" aria-labelledby="result-title">
       <h2 id="result-title">5. 性状に対応する方剤</h2>
       <p id="result" role="status" aria-atomic="true">主訴と所見を選んでください。</p>
       <dl id="answer-summary" class="answer-summary" aria-label="問診の回答と対応する資料例"></dl>
+
+      <section id="abdomen-result" aria-labelledby="abdomen-result-title" hidden>
+        <h3 id="abdomen-result-title">腹診所見と資料例</h3>
+        <p id="abdomen-summary"></p>
+        <ol id="abdomen-matches"></ol>
+        <p class="note">参照資料『絵でわかる漢方処方』の腹証欄</p>
+      </section>
       <section id="comparison" aria-labelledby="comparison-title" hidden>
         <h3 id="comparison-title">同じ症状の資料例を比較</h3>
         <p id="comparison-summary"></p>
@@ -515,7 +567,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-pressed',String(chosen && topicSelect.value===String(number)));
         if(pictureMap[number]!==undefined){const img=document.createElement('img');img.src=pictures[pictureMap[number]];img.alt='';b.append(img);}
         const label=document.createElement('span');label.textContent=title;b.append(label);
-        b.onclick=()=>{if(!chosen || topicSelect.value!==String(number)){form.reset();topicSelect.value=String(number);renderQuestions();} chosen=true;renderTiles();showStep(1);};grid.append(b);
+        b.onclick=()=>{if(!chosen || topicSelect.value!==String(number)){form.reset();findings.clear();strengthSelect.value='';selectRegion('wall');topicSelect.value=String(number);renderQuestions();} chosen=true;renderTiles();showStep(1);};grid.append(b);
       }
     }
     document.querySelector('#symsearch').addEventListener('input',renderTiles);
@@ -527,6 +579,407 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     const note = form.querySelector('.note');
     const resultPage=document.querySelector('[aria-labelledby="result-title"]');
     const prev = document.querySelector('#prev');
+    const abdomenReferences = [
+  [
+    "五苓散",
+    "72",
+    "1",
+    "splash",
+    "軽度の振水音"
+  ],
+  [
+    "呉茱萸湯",
+    "68",
+    "1",
+    "full,splash",
+    "心窩部の膨満感・痞塞感、振水音"
+  ],
+  [
+    "苓桂朮甘湯",
+    "254",
+    "0",
+    "splash,pulseUp",
+    "軽度の振水音、臍上の腹部大動脈拍動"
+  ],
+  [
+    "半夏白朮天麻湯",
+    "210",
+    "1",
+    "epiResistance,splash",
+    "心窩部の軽度の抵抗と振水音"
+  ],
+  [
+    "当帰芍薬散",
+    "186",
+    "0",
+    "splash,rectus,lowerResistance",
+    "振水音、腹直筋緊張、下腹部の軽度の抵抗・圧痛"
+  ],
+  [
+    "当帰四逆加呉茱萸生姜湯",
+    "184",
+    "1",
+    "rectus,lowerResistance",
+    "腹直筋緊張、臍下から下腹部の抵抗・圧痛"
+  ],
+  [
+    "温経湯",
+    "10",
+    "12",
+    "lowerResistance",
+    "ときに下腹部の抵抗・圧痛"
+  ],
+  [
+    "牛車腎気丸",
+    "66",
+    "12",
+    "lowerSoft,numb,rectus",
+    "下腹部の腹壁緊張低下または知覚鈍麻、まれに腹直筋緊張"
+  ],
+  [
+    "竹茹温胆湯",
+    "162",
+    "12",
+    "rib",
+    "季肋部の軽度の抵抗・圧痛"
+  ],
+  [
+    "柴胡桂枝湯",
+    "80",
+    "2",
+    "rib,rectus",
+    "季肋部の抵抗・圧痛、腹直筋緊張"
+  ],
+  [
+    "補中益気湯",
+    "224",
+    "0",
+    "rib,pulseDown,splash",
+    "季肋部の軽度の抵抗・圧痛、臍下の腹部大動脈拍動、ときに振水音"
+  ],
+  [
+    "葛根湯加川芎辛夷",
+    "26",
+    "2",
+    "otsuka",
+    "大塚の臍痛点"
+  ],
+  [
+    "荊芥連翹湯",
+    "40",
+    "2",
+    "rectus",
+    "全体的な腹直筋緊張"
+  ],
+  [
+    "小柴胡湯加桔梗石膏",
+    "120",
+    "2",
+    "rib",
+    "季肋部の抵抗・圧痛"
+  ],
+  [
+    "柴胡清肝湯",
+    "82",
+    "2",
+    "rib,rectus",
+    "季肋部の抵抗・圧痛、腹直筋緊張"
+  ],
+  [
+    "葛根湯",
+    "24",
+    "2",
+    "otsuka",
+    "大塚の臍痛点"
+  ],
+  [
+    "桂枝茯苓丸",
+    "54",
+    "2",
+    "lowerResistance",
+    "まれに下腹部の抵抗・圧痛"
+  ],
+  [
+    "桂枝加朮附湯",
+    "46",
+    "0",
+    "splash,rectus",
+    "振水音、ときに腹直筋緊張"
+  ],
+  [
+    "疎経活血湯",
+    "148",
+    "2",
+    "lowerResistance",
+    "ときに下腹部の抵抗・圧痛"
+  ],
+  [
+    "半夏瀉心湯",
+    "208",
+    "2",
+    "full,epiResistance",
+    "心窩部の膨満感と抵抗・圧痛（心下痞鞕）"
+  ],
+  [
+    "茯苓飲合半夏厚朴湯",
+    "216",
+    "12",
+    "epiResistance,splash",
+    "心窩部の軽度の抵抗・圧痛、振水音"
+  ],
+  [
+    "六君子湯",
+    "244",
+    "0",
+    "splash",
+    "上腹部の振水音"
+  ],
+  [
+    "桃核承気湯",
+    "178",
+    "234",
+    "lowerResistance,shofuku",
+    "下腹部の抵抗・圧痛、左下腹部の索条状抵抗と著明な圧痛（小腹急結）"
+  ],
+  [
+    "大建中湯",
+    "154",
+    "0",
+    "gas,motion",
+    "臍周囲の鼓腸、ときに腸管蠕動亢進"
+  ],
+  [
+    "柴苓湯",
+    "86",
+    "2",
+    "rib,splash",
+    "季肋部の抵抗・圧痛、ときに振水音"
+  ],
+  [
+    "通導散",
+    "176",
+    "234",
+    "epiTension,lowerResistance",
+    "心窩部の緊張、下腹部の著明な抵抗・圧痛"
+  ],
+  [
+    "桂枝茯苓丸加薏苡仁",
+    "56",
+    "2",
+    "lowerResistance,mass",
+    "下腹部の抵抗・圧痛、まれに腫瘤"
+  ],
+  [
+    "十味敗毒湯",
+    "112",
+    "2",
+    "",
+    "腹力のみ記載"
+  ],
+  [
+    "大柴胡湯",
+    "156",
+    "2",
+    "epiResistance,rib",
+    "心窩部・季肋部の著明な抵抗・圧痛"
+  ],
+  [
+    "黄連解毒湯",
+    "18",
+    "234",
+    "full,epiResistance",
+    "心窩部の軽度の膨満感と抵抗・圧痛"
+  ],
+  [
+    "防風通聖散",
+    "222",
+    "34",
+    "distended",
+    "腹部の膨満・充実"
+  ],
+  [
+    "茵蔯蒿湯",
+    "6",
+    "2",
+    "chest,epiDiscomfort",
+    "胸骨下部付近のむなぐるしさ、心窩部の不快感"
+  ],
+  [
+    "小柴胡湯",
+    "118",
+    "2",
+    "rib",
+    "右または左の季肋部の抵抗・圧痛"
+  ],
+  [
+    "柴胡加竜骨牡蛎湯",
+    "76",
+    "4",
+    "rib,pulseUp,pulseMid",
+    "季肋部の抵抗・圧痛、臍上〜臍周囲の腹部大動脈拍動"
+  ],
+  [
+    "桂枝人参湯",
+    "52",
+    "0",
+    "soft,thin,splash",
+    "腹部が軟弱、または薄い腹壁が突っ張る（ベニア板様）。しばしば振水音"
+  ],
+  [
+    "十全大補湯",
+    "110",
+    "0",
+    "pulseMid",
+    "臍周囲の腹部大動脈拍動"
+  ],
+  [
+    "加味帰脾湯",
+    "28",
+    "01",
+    "rib",
+    "季肋部の軽度の抵抗・圧痛（必ずしも伴わない）"
+  ],
+  [
+    "桂枝加竜骨牡蛎湯",
+    "48",
+    "0",
+    "rectus,pulseUp",
+    "腹直筋緊張、臍上の腹部大動脈拍動"
+  ],
+  [
+    "抑肝散",
+    "240",
+    "12",
+    "rectus",
+    "腹直筋緊張"
+  ],
+  [
+    "抑肝散加陳皮半夏",
+    "242",
+    "0",
+    "rectus,pulseMid",
+    "腹直筋緊張、臍周囲の著明な腹部大動脈拍動"
+  ]
+];
+    const proMode = document.querySelector('#pro-mode');
+    const abdomenPage = document.querySelector('#abdomen');
+    const abdomenResult = document.querySelector('#abdomen-result');
+    const regionButtons = [...abdomenPage.querySelectorAll('[data-region]')];
+    const options = document.querySelector('#abdomen-options');
+    const regionHeading = document.querySelector('#abdomen-region');
+    const strength = document.querySelector('#abdomen-strength');
+    const findings = new Map();
+    const strengthLabels = ['弱', 'やや弱', '中等度', 'やや強', '強'];
+    const regions = {
+      chest: { chest: 'むなぐるしさ' },
+      epigastric: { splash: '振水音', full: '膨満感・痞塞感', epiResistance: '抵抗・圧痛', epiTension: '緊張', epiDiscomfort: '不快感' },
+      rightRib: { rib: '抵抗・圧痛' },
+      leftRib: { rib: '抵抗・圧痛' },
+      navel: { otsuka: '大塚の臍痛点', pulseUp: '腹部大動脈拍動（臍上）', pulseMid: '腹部大動脈拍動（臍周囲）', pulseDown: '腹部大動脈拍動（臍下）', gas: '鼓腸', motion: '腸管蠕動亢進' },
+      lower: { lowerResistance: '抵抗・圧痛', lowerSoft: '腹壁緊張低下', numb: '知覚鈍麻', mass: '腫瘤' },
+      leftLower: { lowerResistance: '抵抗・圧痛', shofuku: '小腹急結（索条状抵抗と著明な圧痛）' },
+      wall: { rectus: '腹直筋緊張', soft: '腹部が軟弱', thin: '薄い腹壁の突っ張り（ベニア板様）', distended: '膨満・充実' }
+    };
+
+    function updateRegionIndicators(activeRegion) {
+      for (const button of regionButtons) {
+        const region = button.dataset.region;
+        const count = findings.get(region)?.size || (region === 'wall' && strengthSelect.value !== '' ? 1 : 0);
+        button.setAttribute('aria-pressed', String(region === activeRegion));
+        button.classList.toggle('has-findings', Boolean(count));
+      }
+    }
+
+    function selectRegion(region) {
+      const button = regionButtons.find(item => item.dataset.region === region);
+      regionHeading.textContent = button.textContent;
+      options.replaceChildren();
+      strength.hidden = region !== 'wall';
+      updateRegionIndicators(region);
+      for (const [id, label] of Object.entries(regions[region])) {
+        const row = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = findings.get(region)?.has(id) || false;
+        input.addEventListener('change', () => {
+          const selected = findings.get(region) || new Set();
+          if (input.checked) selected.add(id);
+          else selected.delete(id);
+          findings.set(region, selected);
+          updateRegionIndicators(region);
+        });
+        row.append(input, ' ' + label);
+        options.append(row);
+      }
+    }
+
+    for (const button of regionButtons) {
+      button.addEventListener('click', () => selectRegion(button.dataset.region));
+    }
+    const strengthSelect = strength.querySelector('select');
+    strengthLabels.forEach((label, i) => strengthSelect.add(new Option(label, String(i))));
+    strengthSelect.addEventListener('change', () => updateRegionIndicators('wall'));
+    document.querySelector('#finish-abdomen').onclick = () => showStep(4);
+    proMode.addEventListener('change', () => {
+      document.querySelector('#pro-state').textContent = proMode.checked ? 'オン' : 'オフ';
+      showStep(0);
+    });
+
+    function renderAbdomenResult() {
+      abdomenResult.hidden = !proMode.checked;
+      const selected = new Set();
+      const summary = [];
+      if (strengthSelect.value !== '') summary.push('腹力 ' + strengthLabels[Number(strengthSelect.value)]);
+      for (const button of regionButtons) {
+        const region = button.dataset.region;
+        for (const id of findings.get(region) || []) {
+          selected.add(id);
+          summary.push(button.textContent + '／' + regions[region][id]);
+        }
+      }
+      document.querySelector('#abdomen-summary').textContent = summary.join('、') || '腹診所見の入力なし';
+      const list = document.querySelector('#abdomen-matches');
+      list.replaceChildren();
+      if (!proMode.checked || !summary.length) return;
+
+      const items = [];
+      for (const [name, page, levels, keys, note] of abdomenReferences) {
+        const related = keys.split(',').filter(id => selected.has(id));
+        const strengthMatches = strengthSelect.value !== '' && levels.includes(strengthSelect.value);
+        if (selected.size ? !related.length : !strengthMatches) continue;
+
+        const item = document.createElement('li');
+        const heading = document.createElement('strong');
+        heading.textContent = name + '（p.' + page + '）';
+        const detail = document.createElement('small');
+        detail.textContent = '腹力 ' + [...levels].map(level => strengthLabels[Number(level)]).join('〜') + '／' + note;
+        const match = document.createElement('small');
+        const strengthStatus = strengthSelect.value === '' ? '' : strengthMatches ? '腹力一致' : '腹力は資料範囲外';
+        match.textContent = [related.length ? '共通する所見 ' + related.length + '項目' : '', strengthStatus].filter(Boolean).join('／');
+        item.append(heading, detail, match);
+        items.push({ item, common: related.length, strengthMatches });
+      }
+      items.sort((a, b) => b.common - a.common || Number(b.strengthMatches) - Number(a.strengthMatches));
+      list.append(...items.map(entry => entry.item));
+      if (!items.length) {
+        const item = document.createElement('li');
+        item.textContent = '入力した所見と共通する資料例はありません。';
+        list.append(item);
+      }
+    }
+
+    const figure = document.querySelector('#abdomen-figure').getContext('2d');
+    if (figure) {
+      figure.scale(2, 2);
+      figure.fillStyle = '#f5e5d4';
+      figure.strokeStyle = '#977a64';
+      figure.lineWidth = 2;
+      const torso = new Path2D('M 64 14 C 70 51 73 93 64 155 C 55 214 55 244 38 313 Q 170 372 302 313 C 285 244 285 214 276 155 C 267 93 270 51 276 14 Z');
+      figure.fill(torso);
+      figure.stroke(torso);
+      figure.stroke(new Path2D('M 66 136 Q 125 122 154 77 Q 162 62 170 72 Q 178 62 186 77 Q 215 122 274 136 M 44 293 Q 170 348 296 293 M 164 193 Q 170 206 176 193'));
+    }
+
     function showStep(n, index = 0) {
       step = n;
       questionIndex = index;
@@ -537,11 +990,15 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       note.hidden = n !== 3;
       [...questions.children].forEach((field, i) => { field.hidden = i !== index; });
       resultPage.hidden = n !== 4;
+      abdomenPage.hidden = n !== 5;
+      document.querySelector('#pro-switch').hidden = n !== 0;
+      document.querySelector('#result-title').textContent = (proMode.checked ? '6' : '5') + '. 性状に対応する方剤';
       prev.hidden = n === 0;
-      if (n === 4) renderResult();
-      document.querySelector('#stepnav').replaceChildren(...['症状','体力','冷え・ほてり','性状','方剤'].map((t,i)=>{const e=document.createElement('span');e.textContent=(i+1)+'. '+t;if(i===n){e.className='current';e.setAttribute('aria-current','step');}return e;}));
+      if (n === 4) { renderResult(); renderAbdomenResult(); }
+      document.querySelector('#stepnav').replaceChildren(...['症状','体力','冷え・ほてり','性状',...(proMode.checked ? ['腹診'] : []),'方剤'].map((t,i)=>{const e=document.createElement('span');e.textContent=(i+1)+'. '+t;if(i===(n===5?4:n===4&&proMode.checked?5:n)){e.className='current';e.setAttribute('aria-current','step');}return e;}));
       if (chosen) {
         const heading = n === 0 ? document.querySelector('#sympage h2')
+          : n === 5 ? document.querySelector('#abdomen-title')
           : n === 4 ? document.querySelector('#result-title')
           : n === 3 ? questions.children[index]?.querySelector('legend')
           : fields[n - 1].querySelector('legend');
@@ -560,16 +1017,18 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       if (step === 1) {
         showStep(2);
       } else if (step === 2) {
-        showStep(questions.children.length ? 3 : 4);
+        showStep(questions.children.length ? 3 : proMode.checked ? 5 : 4);
       } else if (step === 3) {
         const nextIndex = questionIndex + 1;
         if (nextIndex < questions.children.length) showStep(3, nextIndex);
-        else showStep(4);
+        else showStep(proMode.checked ? 5 : 4);
       }
     });
 
     prev.onclick = () => {
-      if (step === 4) {
+      if (step === 4 && proMode.checked) {
+        showStep(5);
+      } else if (step === 4 || step === 5) {
         const lastIndex = questions.children.length - 1;
         if (lastIndex >= 0) showStep(3, lastIndex);
         else showStep(2);
@@ -579,6 +1038,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         showStep(step - 1);
       }
     };
+    selectRegion('wall');
     renderQuestions();renderTiles();showStep(0);
   </script>
 </body>
