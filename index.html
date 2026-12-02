@@ -59,6 +59,11 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     #abdomen .has-findings::after { content:" ✓"; }
     #abdomen .wall-button { background:#fff; color:#245b49; margin:4px 0 14px; }
     #abdomen-options label { margin:0; }
+    #abdomen-options input { accent-color:#245b49; }
+    #abdomen-selection { overflow-wrap:anywhere; }
+    #professional-candidates { list-style:none; padding:0; margin:16px auto; max-width:520px; }
+    #professional-candidates li { padding:10px; border-bottom:1px solid #dbe5dc; color:#245b49; }
+    #professional-candidates small { display:block; color:#52665b; }
     #abdomen-result { margin-top:20px; padding-top:16px; border-top:1px solid #ccd9d0; text-align:left; }
     #abdomen-matches small { display:block; }
     #abdomen-matches li { margin-bottom:10px; }
@@ -117,7 +122,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     </section>
     <section class="panel" id="abdomen" aria-labelledby="abdomen-title" hidden>
       <h2 id="abdomen-title">腹診</h2>
-      <p>イラストで部位をタップし、所見を選んでください。複数の部位を入力できます。</p>
+      <p>部位をタップし、当てはまる所見をすべてチェックしてください。別の部位に切り替えても選択は保持されます。</p>
       <p class="note">正面図。右・左は患者側です。</p>
       <div class="abdomen-map">
         <canvas id="abdomen-figure" width="680" height="708" aria-hidden="true"></canvas>
@@ -135,11 +140,13 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         <label id="abdomen-strength" hidden>腹力<select><option value="">未入力</option></select></label>
         <div class="choices" id="abdomen-options"></div>
       </fieldset>
+      <p id="abdomen-selection" class="note" role="status" aria-atomic="true"></p>
       <button type="button" id="finish-abdomen">結果を見る</button>
     </section>
     <section class="panel" aria-labelledby="result-title">
       <h2 id="result-title">5. 性状に対応する方剤</h2>
       <p id="result" role="status" aria-atomic="true">主訴と所見を選んでください。</p>
+      <ul id="professional-candidates" aria-label="候補の方剤" hidden></ul>
       <dl id="answer-summary" class="answer-summary" aria-label="問診の回答と対応する資料例"></dl>
 
       <section id="tongue-result" aria-labelledby="tongue-result-title" hidden>
@@ -567,6 +574,23 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       const thermalMarkers = getThermalMarkers(answers.get("thermal"));
 
       result.textContent = formulaNames(matches) || "選んだ性状の組み合わせに該当する資料例なし";
+      const candidates = document.querySelector('#professional-candidates');
+      candidates.hidden = !proMode.checked;
+      candidates.replaceChildren();
+      if (proMode.checked) {
+        const exactNames = new Set(matches.map(rule => rule.name));
+        const names = new Set([...exactNames, ...topic.rules.map(rule => rule.name)]);
+        result.textContent = names.size ? '' : '選んだ症状に対応する候補なし';
+        for (const name of names) {
+          const item = document.createElement('li');
+          const heading = document.createElement('strong');
+          heading.textContent = name;
+          const detail = document.createElement('small');
+          detail.textContent = exactNames.has(name) ? '選んだ性状に一致' : '同じ症状の比較候補';
+          item.append(heading, detail);
+          candidates.append(item);
+        }
+      }
       renderAnswerSummary(topic, answers, fatigueMarkers, thermalMarkers);
       renderComparison(topic, [...fatigueMarkers, ...thermalMarkers]);
       const symptomFormulas = new Set(topic.rules.map(rule => rule.name));
@@ -899,6 +923,18 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       wall: { rectus: '腹直筋緊張', soft: '腹部が軟弱', thin: '薄い腹壁の突っ張り（ベニア板様）', distended: '膨満・充実' }
     };
 
+    function selectedAbdomenLabels() {
+      const labels = [];
+      if (strengthSelect.value !== '') labels.push('腹力 ' + strengthLabels[Number(strengthSelect.value)]);
+      for (const button of regionButtons) {
+        const region = button.dataset.region;
+        for (const id of findings.get(region) || []) {
+          labels.push(button.textContent.trim() + '／' + regions[region][id]);
+        }
+      }
+      return labels;
+    }
+
     function updateRegionIndicators(activeRegion) {
       for (const button of regionButtons) {
         const region = button.dataset.region;
@@ -906,6 +942,10 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         button.setAttribute('aria-pressed', String(region === activeRegion));
         button.classList.toggle('has-findings', Boolean(count));
       }
+      const labels = selectedAbdomenLabels();
+      document.querySelector('#abdomen-selection').textContent = labels.length
+        ? '選択中 ' + labels.length + '項目　' + labels.join('、')
+        : '所見は未選択です。';
     }
 
     function selectRegion(region) {
@@ -1076,16 +1116,8 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
 
     function renderAbdomenResult(symptomFormulas) {
       abdomenResult.hidden = !proMode.checked;
-      const selected = new Set();
-      const summary = [];
-      if (strengthSelect.value !== '') summary.push('腹力 ' + strengthLabels[Number(strengthSelect.value)]);
-      for (const button of regionButtons) {
-        const region = button.dataset.region;
-        for (const id of findings.get(region) || []) {
-          selected.add(id);
-          summary.push(button.textContent + '／' + regions[region][id]);
-        }
-      }
+      const selected = new Set([...findings.values()].flatMap(ids => [...ids]));
+      const summary = selectedAbdomenLabels();
       document.querySelector('#abdomen-summary').textContent = summary.join('、') || '腹診所見の入力なし';
       const list = document.querySelector('#abdomen-matches');
       list.replaceChildren();
@@ -1143,7 +1175,9 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       abdomenPage.hidden = n !== 5;
       tonguePage.hidden = n !== 6;
       document.querySelector('#pro-switch').hidden = n !== 0;
-      document.querySelector('#result-title').textContent = (proMode.checked ? '7' : '5') + '. 性状に対応する方剤';
+      document.querySelector('#result-title').textContent = proMode.checked
+        ? '7. 候補の方剤'
+        : '5. 性状に対応する方剤';
       prev.hidden = n === 0;
       if (n === 4) renderResult();
       const steps = [[0, '症状'], [1, '体力'], [2, '冷え・ほてり'], [3, '性状']];
