@@ -87,114 +87,138 @@ const axes = [["浮","沈"],["数","遅"],["実","虚"],["強","弱"],["大","�
 const el = id => document.getElementById(id);
 function draw(kind, values, ctx) {
  ctx.clearRect(0,0,640,188);
- ctx.strokeStyle="#17644f";
- ctx.fillStyle="#17644f";
- ctx.lineWidth=5;
+ const blue="#245785";
+ const paleBlue="#7094ad";
+ const gold="#ca7c33";
  ctx.lineCap="round";
  ctx.lineJoin="round";
- const line=(...points)=>{
+
+ function path(color,width,drawPath,fill) {
   ctx.beginPath();
-  points.forEach(([x,y],i)=>i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  drawPath();
+  if(fill){
+   ctx.fillStyle=fill;
+   ctx.fill();
+  }
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
   ctx.stroke();
- };
- if(kind==="floating" || kind==="deep"){
-  ctx.beginPath();
-  ctx.moveTo(145,44);
-  ctx.quadraticCurveTo(314,-4,495,44);
-  ctx.stroke();
-  const centerY=kind==="floating"?70:130;
-  for(const radius of [30,15]){
-   ctx.beginPath();
-   ctx.arc(320,centerY,radius,0,Math.PI*2);
-   ctx.stroke();
-  }
- } else if(kind==="replete"){
-  for(const radius of [79,63]){
-   ctx.beginPath();
-   ctx.arc(320,94,radius,0,Math.PI*2);
-   ctx.stroke();
-  }
-  line([285,65],[297,75],[285,85]);
-  line([355,65],[343,75],[355,85]);
-  line([310,124],[320,115],[331,123]);
- } else if(kind==="vacuous"){
-  ctx.save();
-  ctx.translate(320,94);
-  ctx.rotate(-.4);
-  for(const scale of [1,.79]){
-   ctx.beginPath();
-   ctx.moveTo(-77*scale,-4*scale);
-   ctx.bezierCurveTo(-79*scale,-50*scale,-9*scale,-60*scale,59*scale,-43*scale);
-   ctx.bezierCurveTo(103*scale,-37*scale,83*scale,35*scale,27*scale,43*scale);
-   ctx.bezierCurveTo(2*scale,45*scale,-20*scale,56*scale,-46*scale,45*scale);
-   ctx.bezierCurveTo(-70*scale,38*scale,-77*scale,18*scale,-77*scale,-4*scale);
-   ctx.closePath();
-   ctx.stroke();
-  }
-  ctx.rotate(.4);
-  line([-24,-4],[-17,-14]);
-  line([15,-13],[19,-3]);
-  line([-14,22],[-5,13],[5,12],[16,20]);
-  ctx.restore();
- } else if(kind==="beats"){
-  line([24,116],[616,116]);
-  values.forEach(value=>{
-   const x=24+592*value;
-   line([x-16,116],[x-8,105],[x,48],[x+10,105],[x+20,116]);
+ }
+ function line(color,width,...points) {
+  path(color,width,()=>{
+   ctx.moveTo(...points[0]);
+   for(const point of points.slice(1)) ctx.lineTo(...point);
   });
- } else if(kind==="round"){
-  ctx.fillStyle="#cee9df";
-  ctx.beginPath();
-  ctx.moveTo(25,69);
-  ctx.bezierCurveTo(112,79,113,31,199,35);
-  ctx.bezierCurveTo(286,39,274,74,323,74);
-  ctx.bezierCurveTo(378,74,370,35,451,35);
-  ctx.bezierCurveTo(529,35,539,74,615,69);
-  ctx.lineTo(615,119);
-  ctx.bezierCurveTo(539,114,529,153,451,153);
-  ctx.bezierCurveTo(370,153,378,114,323,114);
-  ctx.bezierCurveTo(274,114,286,149,199,153);
-  ctx.bezierCurveTo(113,157,112,109,25,119);
-  ctx.fill();
-  ctx.stroke();
-  for(const x of [199,451]){
-   ctx.beginPath();
-   ctx.arc(x,94,46,0,Math.PI*2);
-   ctx.fillStyle="#f3bf68";
-   ctx.fill();
-   ctx.stroke();
+ }
+ function beat(x,y,radius) {
+  path("#96502c",4,()=>ctx.arc(x,y,radius,0,Math.PI*2),"#e7a354");
+  path("#f8d396",2,()=>ctx.arc(x-3,y-3,radius*.32,0,Math.PI*2),"#f8d396");
+ }
+ function finger(tipY) {
+  path("#915346",5,()=>{
+   ctx.moveTo(389,8);
+   ctx.lineTo(461,8);
+   ctx.bezierCurveTo(437,36,394,68,354,tipY-8);
+   ctx.bezierCurveTo(329,tipY+3,314,tipY-2,308,tipY-16);
+   ctx.bezierCurveTo(303,tipY-30,319,tipY-46,339,tipY-58);
+   ctx.quadraticCurveTo(364,25,389,8);
+   ctx.closePath();
+  },"#f4bca5");
+  path("#ba7969",3,()=>{
+   ctx.moveTo(330,tipY-38);
+   ctx.quadraticCurveTo(354,tipY-39,364,tipY-19);
+  });
+ }
+ function contactMarks(x,y) {
+  line(gold,5,[x-10,y-24],[x-24,y-34]);
+  line(gold,5,[x-14,y-9],[x-34,y-12]);
+ }
+ if(kind==="beats"){
+  const xFor=value=>52+536*value;
+  const y=93;
+  for(let i=1;i<values.length;i++){
+   const x1=xFor(values[i-1]),x2=xFor(values[i]);
+   // A longer interval in the interrupted examples is shown with a dashed segment.
+   const interrupted=values.length===5 && values[i]-values[i-1]>.23;
+   ctx.setLineDash(interrupted?[10,10]:[]);
+   line(paleBlue,5,[x1,y],[x2,y]);
   }
- } else if(kind==="string"){
-  ctx.fillStyle="#17644f";
-  for(const x of [50,590]){
-   ctx.beginPath();ctx.arc(x,98,12,0,Math.PI*2);ctx.fill();
-  }
-  ctx.beginPath();
-  ctx.moveTo(50,98);
-  ctx.quadraticCurveTo(320,75,590,98);
-  ctx.stroke();
- } else if(kind==="soft"){
-  for(const x of [135,320,505]){
-   ctx.beginPath();
-   ctx.ellipse(x,93,kind==="round"?43:65,kind==="round"?43:19,0,0,Math.PI*2);
-   ctx.fillStyle=kind==="round"?"#a4d2be":"#c9e6da";
-   ctx.fill();
-   ctx.stroke();
-  }
-  if(kind==="round") line([45,139],[595,139]);
- } else {
-  for(const x of [30,226,422]){
-   if(kind==="surge"){
-    ctx.beginPath();ctx.moveTo(x,140);ctx.bezierCurveTo(x+15,140,x+16,29,x+44,32);ctx.bezierCurveTo(x+91,34,x+116,140,x+196,140);ctx.stroke();
-   } else if(kind==="rough"){
-    line([x,107],[x+40,107],[x+47,87],[x+60,101],[x+66,95],[x+76,107],[x+195,107]);
-   } else {
-    const lift=kind==="rope"?4:kind==="string"?13:24;
-    ctx.lineWidth=kind==="rope"?9:kind==="line"?2:5;
-    ctx.beginPath();ctx.moveTo(x,104);ctx.bezierCurveTo(x+58,104,x+61,104-lift,x+98,104-lift);ctx.bezierCurveTo(x+140,104-lift,x+138,104,x+196,104);ctx.stroke();
-   }
+  ctx.setLineDash([]);
+  for(const value of values) beat(xFor(value),y,19);
+  return;
+ }
+
+ const depth=kind==="floating" || kind==="deep";
+ const deep=kind==="deep";
+ const weak=kind==="vacuous" || kind==="soft";
+ const y=deep?145:kind==="floating"?106:124;
+ const tip=deep?125:kind==="floating"?82:104;
+ finger(tip);
+
+ if(depth){
+  const skinY=deep?91:85;
+  path("#b77764",4,()=>{
+   ctx.moveTo(62,skinY);
+   ctx.quadraticCurveTo(194,skinY-7,273,skinY);
+   ctx.quadraticCurveTo(323,deep?138:skinY+9,401,skinY);
+   ctx.quadraticCurveTo(493,skinY-7,578,skinY);
+  });
+  if(deep){
+   line(gold,5,[481,42],[481,87]);
+   line(gold,5,[470,76],[481,87],[492,76]);
+  } else {
+   contactMarks(283,84);
   }
  }
+
+ if(kind==="round" || kind==="rough"){
+  const smooth=kind==="round";
+  const points=smooth?[[117,126],[230,117],[344,130],[463,117],[555,125]]:
+   [[112,135],[176,117],[274,139],[329,124],[449,148],[550,125]];
+  if(smooth){
+   path(blue,6,()=>{
+    ctx.moveTo(57,132);
+    ctx.bezierCurveTo(153,132,189,104,259,119);
+    ctx.bezierCurveTo(334,151,395,115,463,117);
+    ctx.quadraticCurveTo(520,117,581,132);
+   });
+  } else {
+   line(blue,5,[57,139],...points,[581,128]);
+  }
+  for(const [x,pointY] of points) beat(x,pointY,smooth?16:11);
+  return;
+ }
+
+ if(kind==="rope"){
+  for(const offset of [-6,6]){
+   path(blue,6,()=>{
+    ctx.moveTo(67,y+offset);
+    for(let x=67;x<555;x+=34){
+     ctx.quadraticCurveTo(x+17,y-offset,x+34,y+offset);
+    }
+   });
+  }
+  for(let x=84;x<557;x+=39) line(blue,4,[x-9,y+10],[x+9,y-10]);
+  return;
+ }
+
+ if(kind==="string"){
+  line(blue,7,[69,y],[571,y]);
+  line(paleBlue,4,[69,y-10],[69,y+10]);
+  line(paleBlue,4,[571,y-10],[571,y+10]);
+  return;
+ }
+
+ const strong=kind==="replete" || kind==="surge";
+ const height=kind==="surge"?37:kind==="replete"?24:kind==="soft"?13:weak?6:12;
+ const width=kind==="line"?3:strong?12:weak?4:7;
+ path(weak?paleBlue:blue,width,()=>{
+  ctx.moveTo(57,y);
+  ctx.bezierCurveTo(147,y,188,y-height,247,y-height);
+  ctx.bezierCurveTo(293,y-height,305,y+10,361,y+10);
+  ctx.bezierCurveTo(412,y+10,441,y-4,581,y);
+ });
+ if(strong) contactMarks(272,101);
 }
 function createDetail(group,pulse){
  const [id,name,reading,description,kind,values,profiles]=pulse;
