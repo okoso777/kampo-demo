@@ -6,6 +6,15 @@
 <title>切診｜脈診の病脈</title>
 <style>
 :root{color-scheme:light;--ink:#192a26;--muted:#4a6159;--line:#d4e1db;--accent:#17644f;--paper:#f3f7f4}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}header{background:#163c33;color:white;padding:28px max(20px,calc((100vw - 1000px)/2))}h1{font-size:clamp(1.65rem,5vw,2.5rem);margin:0}header p{margin:4px 0 0;color:#daeee5}main{max-width:1040px;margin:auto;padding:22px 16px 44px}.layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.65fr);gap:22px;align-items:start}section,article{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}h2,h3,p,figure{margin:0}h2{font-size:1.4rem}h3{font-size:1rem;margin-top:16px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}button{min-height:46px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;border-radius:10px;cursor:pointer}button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}button:focus-visible{outline:3px solid #a35a1e;outline-offset:3px}#detail{scroll-margin-top:12px}.category,small,figcaption,.notes{color:var(--muted)}#detail h2{font-size:2rem}ruby rt{font-size:.55em}figure{margin:14px 0;background:#edf6f1;border-radius:12px;padding:12px}canvas{display:block;width:100%;height:auto}figcaption{font-size:.83rem}.note{margin-top:12px}.axis{display:grid;grid-template-columns:3em 1fr 3em;gap:8px;align-items:center;font-size:.86rem;margin:5px 0}.axis span:last-child{text-align:right}.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.scale span{text-align:center!important;background:#edf3ef;border-radius:4px}.scale .marked{background:var(--accent);color:white;font-weight:bold}.notes{margin-top:18px;font-size:.85rem}summary{cursor:pointer}#back{margin-top:16px;padding:0 12px}@media(min-width:701px){#detail{position:sticky;top:12px}#back{display:none}}@media(max-width:700px){.layout{grid-template-columns:1fr}}
+
+.layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.options{grid-template-columns:minmax(0,1fr)}
+.pulse-option{display:grid;grid-template-columns:minmax(88px,33%) minmax(0,1fr);align-items:center;gap:12px;width:100%;padding:9px;text-align:left}
+.pulse-option canvas{background:#edf6f1;border-radius:8px}
+.pulse-option strong,.pulse-option .summary{display:block}
+.pulse-option .summary{font-size:.86rem;line-height:1.45;color:var(--muted)}
+.pulse-option[aria-pressed=true] .summary{color:#ecfaf4}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -58,7 +67,7 @@ const axes = [["浮","沈"],["数","遅"],["実","虚"],["強","弱"],["大","�
 const el = id => document.getElementById(id);
 const canvas = el("diagram");
 const ctx = canvas.getContext("2d");
-function draw(kind, values) {
+function draw(kind, values, ctx) {
  ctx.clearRect(0,0,640,188);
  ctx.strokeStyle="#17644f";
  ctx.fillStyle="#17644f";
@@ -87,7 +96,38 @@ function draw(kind, values) {
    const x=24+592*value;
    line([x-16,116],[x-8,105],[x,48],[x+10,105],[x+20,116]);
   });
- } else if(kind==="round" || kind==="soft"){
+ } else if(kind==="round"){
+  ctx.fillStyle="#cee9df";
+  ctx.beginPath();
+  ctx.moveTo(25,69);
+  ctx.bezierCurveTo(112,79,113,31,199,35);
+  ctx.bezierCurveTo(286,39,274,74,323,74);
+  ctx.bezierCurveTo(378,74,370,35,451,35);
+  ctx.bezierCurveTo(529,35,539,74,615,69);
+  ctx.lineTo(615,119);
+  ctx.bezierCurveTo(539,114,529,153,451,153);
+  ctx.bezierCurveTo(370,153,378,114,323,114);
+  ctx.bezierCurveTo(274,114,286,149,199,153);
+  ctx.bezierCurveTo(113,157,112,109,25,119);
+  ctx.fill();
+  ctx.stroke();
+  for(const x of [199,451]){
+   ctx.beginPath();
+   ctx.arc(x,94,46,0,Math.PI*2);
+   ctx.fillStyle="#f3bf68";
+   ctx.fill();
+   ctx.stroke();
+  }
+ } else if(kind==="string"){
+  ctx.fillStyle="#17644f";
+  for(const x of [50,590]){
+   ctx.beginPath();ctx.arc(x,98,12,0,Math.PI*2);ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.moveTo(50,98);
+  ctx.quadraticCurveTo(320,75,590,98);
+  ctx.stroke();
+ } else if(kind==="soft"){
   for(const x of [135,320,505]){
    ctx.beginPath();
    ctx.ellipse(x,93,kind==="round"?43:65,kind==="round"?43:19,0,0,Math.PI*2);
@@ -122,7 +162,7 @@ function show(group,pulse,moveFocus){
  el("description").textContent=description;
  el("caption").textContent=group==="拍動のリズム"?"結脈・促脈・代脈に共通する脈の欠落を図示":captions[kind];
  canvas.setAttribute("aria-label",name+"。"+description);
- draw(kind,values);
+ draw(kind,values,ctx);
  el("profile").replaceChildren();
  for(const [label,scores] of profiles ?? []){
   const title=document.createElement("h3");
@@ -147,6 +187,16 @@ function show(group,pulse,moveFocus){
  }
  if(moveFocus){el("detail").focus({preventScroll:true});el("detail").scrollIntoView({block:"nearest"});}
 }
+const summaries = {
+ floating:"軽く触れるとよくわかる", deep:"深く押すとよくわかる",
+ rapid:"拍動が速く続く", slow:"拍動がゆっくり続く",
+ replete:"深く押しても力強い", vacuous:"深く押すとさらに弱くなる",
+ slippery:"丸い玉が転がるように滑らか", choppy:"細く短く、引っかかるように触れる",
+ surging:"太く、寄せる波のように力強い", fine:"糸のように細いがはっきり触れる",
+ wiry:"弓の弦のようにまっすぐ張る", tight:"強く張った縄のように触れる",
+ soggy:"浅く、ふわっと柔らかい", knotted:"拍動が途中で抜ける",
+ hurried:"拍動が途中で抜ける", intermittent:"拍動が途中で抜ける"
+};
 for(const [group,pulses] of groups){
  const heading=document.createElement("h3");
  heading.textContent=group;
@@ -156,7 +206,20 @@ for(const [group,pulses] of groups){
   const button=document.createElement("button");
   button.type="button";
   button.dataset.pulseId=pulse[0];
-  button.textContent=pulse[1];
+  button.className="pulse-option";
+  const preview=document.createElement("canvas");
+  preview.width=640;
+  preview.height=188;
+  preview.setAttribute("aria-hidden","true");
+  draw(pulse[4],pulse[5],preview.getContext("2d"));
+  const copy=document.createElement("span");
+  const title=document.createElement("strong");
+  const summary=document.createElement("span");
+  title.textContent=pulse[1];
+  summary.className="summary";
+  summary.textContent=summaries[pulse[0]];
+  copy.append(title,summary);
+  button.append(preview,copy);
   button.setAttribute("aria-controls","detail");
   button.addEventListener("click",()=>show(group,pulse,true));
   options.append(button);
