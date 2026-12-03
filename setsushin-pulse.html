@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>切診｜脈診の病脈</title>
+<style>
+:root{color-scheme:light;--ink:#192a26;--muted:#4a6159;--line:#d4e1db;--accent:#17644f;--paper:#f3f7f4}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}header{background:#163c33;color:white;padding:28px max(20px,calc((100vw - 1000px)/2))}h1{font-size:clamp(1.65rem,5vw,2.5rem);margin:0}header p{margin:4px 0 0;color:#daeee5}main{max-width:1040px;margin:auto;padding:22px 16px 44px}.layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.65fr);gap:22px;align-items:start}section,article{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}h2,h3,p,figure{margin:0}h2{font-size:1.4rem}h3{font-size:1rem;margin-top:16px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}button{min-height:46px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;border-radius:10px;cursor:pointer}button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}button:focus-visible{outline:3px solid #a35a1e;outline-offset:3px}#detail{scroll-margin-top:12px}.category,small,figcaption,.notes{color:var(--muted)}#detail h2{font-size:2rem}ruby rt{font-size:.55em}figure{margin:14px 0;background:#edf6f1;border-radius:12px;padding:12px}canvas{display:block;width:100%;height:auto}figcaption{font-size:.83rem}.note{margin-top:12px}.axis{display:grid;grid-template-columns:3em 1fr 3em;gap:8px;align-items:center;font-size:.86rem;margin:5px 0}.axis span:last-child{text-align:right}.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.scale span{text-align:center!important;background:#edf3ef;border-radius:4px}.scale .marked{background:var(--accent);color:white;font-weight:bold}.notes{margin-top:18px;font-size:.85rem}summary{cursor:pointer}#back{margin-top:16px;padding:0 12px}@media(min-width:701px){#detail{position:sticky;top:12px}#back{display:none}}@media(max-width:700px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>切診｜脈診の病脈</h1><p>脈の触れ方をイラストで確認</p></header>
+<main>
+<div class="layout">
+<section aria-labelledby="picker"><h2 id="picker" tabindex="-1">病脈を選ぶ</h2><div id="choices"></div><noscript>病脈を選ぶにはJavaScriptを有効にしてください。</noscript></section>
+<article id="detail" tabindex="-1" aria-labelledby="name">
+<p class="category" id="category"></p><h2 id="name"></h2>
+<figure><canvas id="diagram" width="640" height="188" role="img"></canvas><figcaption id="caption"></figcaption></figure>
+<h3>指先での感じ方</h3><p id="description"></p>
+<div id="profile"></div>
+<button id="back" type="button">病脈の一覧へ戻る</button>
+</article>
+</div>
+<details class="notes"><summary>資料と図の見方</summary><p>添付の「よくみられる病脈」と『よくわかる経絡治療 脈診ワークブック』第5章（59〜62、69〜74ページ）をもとに要約しました。模式図は触れ方を学ぶためのイラストです。脈図の数値はワークブックの例で、空欄は資料中に評点のない軸です。診断や処方の決定には、脈以外の所見も含めた評価が必要です。</p></details>
+</main>
+<script>
+"use strict";
+const groups = [
+ ["脈を感じる深さ", [
+  ["floating","浮脈","ふみゃく","そっと触れたときに最もよく感じます。押す力を加えると感じにくくなります。","depth",[1,.42,.16]],
+  ["deep","沈脈","ちんみゃく","そっと触れたときは感じにくく、深く押したときに脈がはっきりします。","depth",[.16,.42,1]]
+ ]],
+ ["拍動の速さ", [
+  ["rapid","数脈","さくみゃく","拍動の間隔が短く、トントンと速く続きます。","beats",[.10,.25,.40,.55,.70,.85]],
+  ["slow","遅脈","ちみゃく","拍動の間隔が長く、一拍ずつゆっくり触れます。","beats",[.18,.50,.82]]
+ ]],
+ ["力と滑らかさ", [
+  ["replete","実脈","じつみゃく","寸・関・尺のどの位置でも、軽く触れたときから深く押したときまで、拍動に力を感じます。","depth",[.92,1,.92]],
+  ["vacuous","虚脈","きょみゃく","寸・関・尺のどの位置でも拍動に力が乏しく、深く押すとさらに弱まります。","depth",[.46,.32,.12]],
+  ["slippery","滑脈","かつみゃく","丸い玉が指の下を転がるように、拍動が滑らかに続きます。","round",null,[["滑脈",[null,4,5,5,5,5]]]],
+  ["choppy","渋脈","じゅうみゃく","細く短い拍動で、指先に引っかかるような感触があります。","rough"]
+ ]],
+ ["幅と張り・柔らかさ", [
+  ["surging","洪脈","こうみゃく","軽く触れても太く力強く、押しても手応えがあります。拍動は勢いよく来て、引くときに弱まります。","surge",null,[["洪脈",[5,4,5,5,5,4]]]],
+  ["fine","細脈","さいみゃく","糸のように幅が細くても、拍動そのものははっきり触れます。","line"],
+  ["wiry","弦脈","げんみゃく","弓の弦のようにまっすぐ張り、指に当たる力はありますが、拍動の上下の動きは小さめです。","string",null,[["弦脈",[null,null,null,4,4,2]]]],
+  ["tight","緊脈","きんみゃく","両端から強く引いた縄のように張り、指への当たりは強く、上下の動きはごく小さく感じます。","rope",null,[["緊脈",[null,4,null,4,2,1]]]],
+  ["soggy","濡脈","なんみゃく（じゅみゃく）","軽く押すと浮いた位置で柔らかく弱く触れます。添付資料の湿邪の例では、深く押しても脈を感じます。","soft",null,[["下焦の陽虚",[4,2,1,1,2,2]],["湿邪",[4,3,3,1,3,2]]]]
+ ]],
+ ["拍動のリズム", [
+  ["knotted","結脈","けつみゃく","拍動の途中で脈が抜けるように触れます。","beats",[.10,.25,.40,.70,.85]],
+  ["hurried","促脈","そくみゃく","拍動の途中で脈が抜けるように触れます。","beats",[.10,.25,.40,.70,.85]],
+  ["intermittent","代脈","だいみゃく","拍動の途中で脈が抜けるように触れます。","beats",[.10,.25,.40,.70,.85]]
+ ]]
+];
+const captions = {depth:"押す力と脈の手応え",beats:"拍動の間隔・途切れ方のイメージ",round:"丸い玉が滑らかに転がるイメージ",rough:"細く短く、引っかかるようなイメージ",surge:"勢いよく立ち上がり、ゆっくり引く波",line:"細い糸のように触れるイメージ",string:"張った弦が小さく動くイメージ",rope:"強く張った縄がわずかに動くイメージ",soft:"浅いところで柔らかく触れるイメージ"};
+const axes = [["浮","沈"],["数","遅"],["実","虚"],["強","弱"],["大","小"],["高","低"]];
+const el = id => document.getElementById(id);
+const canvas = el("diagram");
+const ctx = canvas.getContext("2d");
+function draw(kind, values) {
+ ctx.clearRect(0,0,640,188);
+ ctx.strokeStyle="#17644f";
+ ctx.fillStyle="#17644f";
+ ctx.lineWidth=5;
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+ const line=(...points)=>{
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  ctx.stroke();
+ };
+ if(kind==="depth"){
+  ["軽く押す","中くらい","深く押す"].forEach((label,i)=>{
+   const x=108+i*212, height=94*values[i];
+   ctx.fillStyle="#d2e8dd";
+   ctx.fillRect(x-32,20,64,100);
+   ctx.fillStyle="#17644f";
+   ctx.fillRect(x-32,120-height,64,height);
+   ctx.font="22px sans-serif";
+   ctx.textAlign="center";
+   ctx.fillText(label,x,154);
+  });
+ } else if(kind==="beats"){
+  line([24,116],[616,116]);
+  values.forEach(value=>{
+   const x=24+592*value;
+   line([x-16,116],[x-8,105],[x,48],[x+10,105],[x+20,116]);
+  });
+ } else if(kind==="round" || kind==="soft"){
+  for(const x of [135,320,505]){
+   ctx.beginPath();
+   ctx.ellipse(x,93,kind==="round"?43:65,kind==="round"?43:19,0,0,Math.PI*2);
+   ctx.fillStyle=kind==="round"?"#a4d2be":"#c9e6da";
+   ctx.fill();
+   ctx.stroke();
+  }
+  if(kind==="round") line([45,139],[595,139]);
+ } else {
+  for(const x of [30,226,422]){
+   if(kind==="surge"){
+    ctx.beginPath();ctx.moveTo(x,140);ctx.bezierCurveTo(x+15,140,x+16,29,x+44,32);ctx.bezierCurveTo(x+91,34,x+116,140,x+196,140);ctx.stroke();
+   } else if(kind==="rough"){
+    line([x,107],[x+40,107],[x+47,87],[x+60,101],[x+66,95],[x+76,107],[x+195,107]);
+   } else {
+    const lift=kind==="rope"?4:kind==="string"?13:24;
+    ctx.lineWidth=kind==="rope"?9:kind==="line"?2:5;
+    ctx.beginPath();ctx.moveTo(x,104);ctx.bezierCurveTo(x+58,104,x+61,104-lift,x+98,104-lift);ctx.bezierCurveTo(x+140,104-lift,x+138,104,x+196,104);ctx.stroke();
+   }
+  }
+ }
+}
+function show(group,pulse,moveFocus){
+ const [id,name,reading,description,kind,values,profiles]=pulse;
+ document.querySelectorAll("#choices button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.pulseId===id)));
+ el("category").textContent=group;
+ const ruby=document.createElement("ruby");
+ const rt=document.createElement("rt");
+ rt.textContent=reading;
+ ruby.append(name,rt);
+ el("name").replaceChildren(ruby);
+ el("description").textContent=description;
+ el("caption").textContent=group==="拍動のリズム"?"結脈・促脈・代脈に共通する脈の欠落を図示":captions[kind];
+ canvas.setAttribute("aria-label",name+"。"+description);
+ draw(kind,values);
+ el("profile").replaceChildren();
+ for(const [label,scores] of profiles ?? []){
+  const title=document.createElement("h3");
+  title.textContent="脈図の目安｜"+label;
+  el("profile").append(title);
+  scores.forEach((score,index)=>{
+   const row=document.createElement("div");
+   row.className="axis";
+   const [left,right]=axes[index];
+   row.setAttribute("aria-label",left+"から"+right+"、"+(score===null?"評点の記載なし":score+"点"));
+   const start=document.createElement("span"), end=document.createElement("span"), scale=document.createElement("div");
+   start.textContent=left;end.textContent=right;scale.className="scale";
+   for(const value of [5,4,3,2,1]){
+    const cell=document.createElement("span");
+    cell.textContent=value;
+    if(value===score) cell.className="marked";
+    scale.append(cell);
+   }
+   row.append(start,scale,end);
+   el("profile").append(row);
+  });
+ }
+ if(moveFocus){el("detail").focus({preventScroll:true});el("detail").scrollIntoView({block:"nearest"});}
+}
+for(const [group,pulses] of groups){
+ const heading=document.createElement("h3");
+ heading.textContent=group;
+ const options=document.createElement("div");
+ options.className="options";
+ for(const pulse of pulses){
+  const button=document.createElement("button");
+  button.type="button";
+  button.dataset.pulseId=pulse[0];
+  button.textContent=pulse[1];
+  button.setAttribute("aria-controls","detail");
+  button.addEventListener("click",()=>show(group,pulse,true));
+  options.append(button);
+ }
+ el("choices").append(heading,options);
+}
+el("back").addEventListener("click",()=>{const selected=document.querySelector("#choices button[aria-pressed=true]");selected.focus();selected.scrollIntoView({block:"center"});});
+show(groups[0][0],groups[0][1][0],false);
+</script>
+</body>
+</html>
