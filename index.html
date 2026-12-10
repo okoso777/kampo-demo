@@ -77,6 +77,18 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     #tongue-matches li { margin-bottom:8px; }
     #tongue-matches small { display:block; }
 
+#pulse-options h3 {font-size:1rem;margin:1rem 0 .35rem}
+.pulse-group {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#pulse-options .pulse-choice {min-width:0;margin:0;padding:.45rem;text-align:left;background:white;color:#162e24;border-color:#aabeb0}
+#pulse-options .pulse-choice[aria-pressed="true"] {background:#e4f2e9;border-color:#245b49;box-shadow:inset 0 0 0 1px #245b49}
+.pulse-choice canvas {display:block;width:100%;height:auto;background:#f0f5f0;border-radius:6px}
+.pulse-choice strong,.pulse-choice small {display:block;overflow-wrap:anywhere}
+.pulse-choice strong::before {content:"□";margin-right:.35em}
+.pulse-choice[aria-pressed="true"] strong::before {content:"✓"}
+.pulse-choice small {font-weight:400;line-height:1.35}
+.pulse-actions {position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:8px 0;background:white;border-top:1px solid #ccd9d0}
+.pulse-actions p {margin:0;font-size:.9rem}
+#finish-pulse {width:auto;flex:none;margin:0;min-height:44px;padding-inline:18px}
 #integrated-result {text-align:left}
 #integrated-result h3,#integrated-result h4 {margin-bottom:.4rem}
 #integrated-result ul,#integrated-result ol {padding-left:1.4rem}
@@ -128,577 +140,14 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     </form>
 
 
-<section class="panel" id="pulse-page" hidden>
+<section class="panel" id="pulse-page" aria-labelledby="pulse-title" hidden>
   <h2 id="pulse-title">切診（脈診）</h2>
-  <p>分かる項目を入力してください。未入力でも舌診へ進めます。</p>
-  <a href="#finish-pulse">舌診へ進む</a>
-  <iframe id="pulse-frame" title="六部定位脈診と病脈" srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;ja&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;utf-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-&lt;title&gt;切診｜六部定位脈診と病脈&lt;/title&gt;
-&lt;style&gt;
-:root{color-scheme:light;--ink:#192a26;--muted:#4a6159;--line:#d4e1db;--accent:#17644f;--paper:#f3f7f4}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}header{background:#163c33;color:white;padding:28px max(20px,calc((100vw - 1000px)/2))}h1{font-size:clamp(1.65rem,5vw,2.5rem);margin:0}header p{margin:4px 0 0;color:#daeee5}main{max-width:1040px;margin:auto;padding:22px 16px 44px}.layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.65fr);gap:22px;align-items:start}section,article{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}h2,h3,p,figure{margin:0}h2{font-size:1.4rem}h3{font-size:1rem;margin-top:16px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}button{min-height:46px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;border-radius:10px;cursor:pointer}button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}button:focus-visible{outline:3px solid #a35a1e;outline-offset:3px}#detail{scroll-margin-top:12px}.category,small,figcaption,.notes{color:var(--muted)}.pulse-detail h3{font-size:1.65rem;margin:0}.pulse-detail h4{margin:0}ruby rt{font-size:.55em}figure{margin:14px 0;background:#edf6f1;border-radius:12px;padding:12px}canvas{display:block;width:100%;height:auto}figcaption{font-size:.83rem}.note{margin-top:12px}.axis{display:grid;grid-template-columns:3em 1fr 3em;gap:8px;align-items:center;font-size:.86rem;margin:5px 0}.axis span:last-child{text-align:right}.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.scale span{text-align:center!important;background:#edf3ef;border-radius:4px}.scale .marked{background:var(--accent);color:white;font-weight:bold}.notes{margin-top:18px;font-size:.85rem}summary{cursor:pointer}#back{display:inline-block;margin-top:16px;color:var(--accent)}@media(max-width:700px){.layout{grid-template-columns:1fr}}
-
-.layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
-.options{grid-template-columns:minmax(0,1fr)}
-.pulse-option{display:grid;grid-template-columns:minmax(88px,33%) minmax(0,1fr);align-items:center;gap:12px;width:100%;padding:9px;text-align:left}
-.pulse-option canvas{background:#edf6f1;border-radius:8px}
-.pulse-option strong,.pulse-option .summary{display:block}
-.pulse-option .summary{font-size:.86rem;line-height:1.45;color:var(--muted)}
-.pulse-option[aria-pressed=true] .summary{color:#ecfaf4}
-@media(max-width:700px){.layout{grid-template-columns:1fr}}
-.pulse-detail{margin-top:12px}
-.selection-bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:8px 0;background:#fff}
-.selection-bar a{color:var(--accent)}
-.selection-bar button{min-height:36px;padding:0 8px}
-.pulse-option strong::before{content:&quot;□&quot;;margin-right:.45em}
-.pulse-option[aria-pressed=true] strong::before{content:&quot;✓&quot;}
-.pulse-nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:14px}
-.pulse-nav a,.six-position a{color:var(--accent);font-weight:650}
-.six-position{margin-bottom:22px;scroll-margin-top:12px}
-.six-legend,.six-method,.six-citation{color:var(--muted);font-size:.91rem}
-.six-legend,.six-method,.six-overall{margin-top:14px}
-.six-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
-.six-grid fieldset{min-width:0;margin:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7faf8}
-.six-grid legend{font-weight:700;padding:0 4px}
-.six-marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.six-marks label{text-align:center;font-size:.78rem;line-height:1.4}
-.six-marks select,.six-overall select{width:100%}
-.six-position select{font:inherit;font-size:16px;color:var(--ink);min-height:42px;background:white;border:1px solid #aabfb5;border-radius:8px;padding:3px}
-.six-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.six-actions button{padding:6px 12px}
-.six-actions .primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}
-#six-results{border-top:1px solid var(--line);margin-top:18px;padding-top:2px}
-#six-result-title{scroll-margin-top:12px}
-.six-result-card{margin-top:9px;background:#f7faf8;padding:12px;border-radius:12px}
-.six-result-card h4{margin:0}
-.six-result-card ul{margin:4px 0 0;padding-left:1.4em;font-size:.91rem}
-@media(max-width:580px){.six-grid{grid-template-columns:1fr}}
-&lt;/style&gt;
-&lt;style&gt;body{background:transparent} main{padding:0} main&gt;header{display:none}&lt;/style&gt;&lt;/head&gt;
-&lt;body&gt;
-&lt;header&gt;&lt;h1&gt;切診｜脈診&lt;/h1&gt;&lt;p&gt;六部定位脈診と病脈のイラスト&lt;/p&gt;&lt;/header&gt;
-&lt;main&gt;
-&lt;nav class=&quot;pulse-nav&quot; aria-label=&quot;脈診メニュー&quot;&gt;&lt;a href=&quot;#six-position&quot;&gt;六部定位脈診&lt;/a&gt;&lt;a href=&quot;#picker&quot;&gt;イラストで病脈を選ぶ&lt;/a&gt;&lt;/nav&gt;
-&lt;section class=&quot;six-position&quot; id=&quot;six-position&quot; aria-labelledby=&quot;six-title&quot;&gt;
-&lt;h2 id=&quot;six-title&quot;&gt;六部定位脈診&lt;/h2&gt;
-&lt;p&gt;手のひら側から寸・関・尺の順です。左右それぞれ、わかる深さの所見を入力してください。&lt;/p&gt;
-&lt;form id=&quot;six-form&quot;&gt;
-&lt;p class=&quot;six-legend&quot;&gt;○ 触れる　◎ 強く触れる　× 虚を感じる&lt;/p&gt;
-&lt;div id=&quot;six-positions&quot; class=&quot;six-grid&quot;&gt;&lt;/div&gt;
-&lt;details class=&quot;six-overall&quot;&gt;
-&lt;summary&gt;脈全体の特徴を入力する（任意）&lt;/summary&gt;
-&lt;div id=&quot;six-axes&quot; class=&quot;six-grid&quot;&gt;&lt;/div&gt;
-&lt;/details&gt;
-&lt;div class=&quot;six-actions&quot;&gt;
-&lt;button type=&quot;submit&quot; class=&quot;primary&quot;&gt;証の候補を見る&lt;/button&gt;
-&lt;button type=&quot;reset&quot;&gt;入力を消す&lt;/button&gt;
-&lt;/div&gt;
-&lt;/form&gt;
-&lt;div id=&quot;six-results&quot; aria-labelledby=&quot;six-result-title&quot; hidden&gt;
-&lt;h3 id=&quot;six-result-title&quot; tabindex=&quot;-1&quot;&gt;証の候補&lt;/h3&gt;
-&lt;div id=&quot;six-output&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
-&lt;/div&gt;
-&lt;details class=&quot;six-method&quot;&gt;
-&lt;summary&gt;資料・照合方法・例題&lt;/summary&gt;
-&lt;p&gt;『よくわかる経絡治療 脈診ワークブック』第1章（6〜8ページ）および第6章（92〜117ページ）の13例を参照しています。脈図の記号を上から5段に対応させ、入力した段の一致率を部位ごとに計算します。脈全体の特徴は、選んだ評点が例図と一致するかを軸ごとに比べます。各部位・各軸を同じ重みで集計し、一致が半数以上の例を近い順に表示します。順位は資料との照合の目安です。臨床では他の所見と合わせて評価してください。&lt;/p&gt;
-&lt;div class=&quot;six-actions&quot;&gt;
-&lt;label for=&quot;six-example&quot;&gt;資料の例題を選ぶ&lt;/label&gt;&lt;select id=&quot;six-example&quot;&gt;&lt;/select&gt;
-&lt;button type=&quot;button&quot; id=&quot;six-load-example&quot;&gt;例題の所見で入力を置き換える&lt;/button&gt;
-&lt;/div&gt;
-&lt;/details&gt;
-&lt;/section&gt;
-
-&lt;div class=&quot;layout&quot;&gt;
-&lt;section aria-labelledby=&quot;picker&quot;&gt;&lt;h2 id=&quot;picker&quot; tabindex=&quot;-1&quot;&gt;病脈を選ぶ&lt;/h2&gt;
-&lt;p&gt;複数選択できます。もう一度押すと解除できます。&lt;/p&gt;
-&lt;div class=&quot;selection-bar&quot;&gt;
-&lt;span id=&quot;count&quot; role=&quot;status&quot;&gt;0件選択中&lt;/span&gt;
-&lt;a id=&quot;view-selection&quot; href=&quot;#detail&quot; hidden&gt;選んだ病脈を見る&lt;/a&gt;
-&lt;button id=&quot;clear&quot; type=&quot;button&quot; hidden&gt;すべて解除&lt;/button&gt;
-&lt;/div&gt;
-&lt;div id=&quot;choices&quot;&gt;&lt;/div&gt;&lt;noscript&gt;病脈を選ぶにはJavaScriptを有効にしてください。&lt;/noscript&gt;&lt;/section&gt;
-&lt;section id=&quot;detail&quot; aria-labelledby=&quot;selection-title&quot;&gt;
-&lt;h2 id=&quot;selection-title&quot; tabindex=&quot;-1&quot;&gt;選んだ病脈&lt;/h2&gt;
-&lt;p id=&quot;empty&quot;&gt;病脈を選ぶと、ここにイラストと説明が表示されます。&lt;/p&gt;
-&lt;div id=&quot;selected-pulses&quot;&gt;&lt;/div&gt;
-&lt;a id=&quot;back&quot; href=&quot;#picker&quot;&gt;病脈の一覧へ戻る&lt;/a&gt;
-&lt;/section&gt;
-&lt;template id=&quot;pulse-detail&quot;&gt;
-&lt;article class=&quot;pulse-detail&quot;&gt;
-&lt;p class=&quot;category&quot;&gt;&lt;/p&gt;&lt;h3 class=&quot;name&quot;&gt;&lt;/h3&gt;
-&lt;figure&gt;&lt;canvas width=&quot;640&quot; height=&quot;188&quot; role=&quot;img&quot;&gt;&lt;/canvas&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;h4&gt;指先での感じ方&lt;/h4&gt;&lt;p class=&quot;description&quot;&gt;&lt;/p&gt;
-&lt;div class=&quot;profile&quot;&gt;&lt;/div&gt;
-&lt;/article&gt;
-&lt;/template&gt;
-&lt;/div&gt;
-&lt;details class=&quot;notes&quot;&gt;&lt;summary&gt;資料と図の見方&lt;/summary&gt;&lt;p&gt;添付の「よくみられる病脈」と『よくわかる経絡治療 脈診ワークブック』第5章（59〜62、69〜74ページ）をもとに要約しました。模式図は触れ方を学ぶためのイラストです。脈図の数値はワークブックの例で、空欄は資料中に評点のない軸です。診断や処方の決定には、脈以外の所見も含めた評価が必要です。&lt;/p&gt;&lt;/details&gt;
-&lt;/main&gt;
-&lt;script&gt;
-&quot;use strict&quot;;
-const groups = [
- [&quot;脈を感じる深さ&quot;, [
-  [&quot;floating&quot;,&quot;浮脈&quot;,&quot;ふみゃく&quot;,&quot;そっと触れたときに最もよく感じます。押す力を加えると感じにくくなります。&quot;,&quot;floating&quot;],
-  [&quot;deep&quot;,&quot;沈脈&quot;,&quot;ちんみゃく&quot;,&quot;そっと触れたときは感じにくく、深く押したときに脈がはっきりします。&quot;,&quot;deep&quot;]
- ]],
- [&quot;拍動の速さ&quot;, [
-  [&quot;rapid&quot;,&quot;数脈&quot;,&quot;さくみゃく&quot;,&quot;拍動の間隔が短く、トントンと速く続きます。&quot;,&quot;beats&quot;,[.10,.25,.40,.55,.70,.85]],
-  [&quot;slow&quot;,&quot;遅脈&quot;,&quot;ちみゃく&quot;,&quot;拍動の間隔が長く、一拍ずつゆっくり触れます。&quot;,&quot;beats&quot;,[.18,.50,.82]]
- ]],
- [&quot;力と滑らかさ&quot;, [
-  [&quot;replete&quot;,&quot;実脈&quot;,&quot;じつみゃく&quot;,&quot;寸・関・尺のどの位置でも、軽く触れたときから深く押したときまで、拍動に力を感じます。&quot;,&quot;replete&quot;],
-  [&quot;vacuous&quot;,&quot;虚脈&quot;,&quot;きょみゃく&quot;,&quot;寸・関・尺のどの位置でも拍動に力が乏しく、深く押すとさらに弱まります。&quot;,&quot;vacuous&quot;],
-  [&quot;slippery&quot;,&quot;滑脈&quot;,&quot;かつみゃく&quot;,&quot;丸い玉が指の下を転がるように、拍動が滑らかに続きます。&quot;,&quot;round&quot;,null,[[&quot;滑脈&quot;,[null,4,5,5,5,5]]]],
-  [&quot;choppy&quot;,&quot;渋脈&quot;,&quot;じゅうみゃく&quot;,&quot;細く短い拍動で、指先に引っかかるような感触があります。&quot;,&quot;rough&quot;]
- ]],
- [&quot;幅と張り・柔らかさ&quot;, [
-  [&quot;surging&quot;,&quot;洪脈&quot;,&quot;こうみゃく&quot;,&quot;軽く触れても太く力強く、押しても手応えがあります。拍動は勢いよく来て、引くときに弱まります。&quot;,&quot;surge&quot;,null,[[&quot;洪脈&quot;,[5,4,5,5,5,4]]]],
-  [&quot;fine&quot;,&quot;細脈&quot;,&quot;さいみゃく&quot;,&quot;糸のように幅が細くても、拍動そのものははっきり触れます。&quot;,&quot;line&quot;],
-  [&quot;wiry&quot;,&quot;弦脈&quot;,&quot;げんみゃく&quot;,&quot;弓の弦のようにまっすぐ張り、指に当たる力はありますが、拍動の上下の動きは小さめです。&quot;,&quot;string&quot;,null,[[&quot;弦脈&quot;,[null,null,null,4,4,2]]]],
-  [&quot;tight&quot;,&quot;緊脈&quot;,&quot;きんみゃく&quot;,&quot;両端から強く引いた縄のように張り、指への当たりは強く、上下の動きはごく小さく感じます。&quot;,&quot;rope&quot;,null,[[&quot;緊脈&quot;,[null,4,null,4,2,1]]]],
-  [&quot;soggy&quot;,&quot;濡脈&quot;,&quot;なんみゃく（じゅみゃく）&quot;,&quot;軽く押すと浮いた位置で柔らかく弱く触れます。添付資料の湿邪の例では、深く押しても脈を感じます。&quot;,&quot;soft&quot;,null,[[&quot;下焦の陽虚&quot;,[4,2,1,1,2,2]],[&quot;湿邪&quot;,[4,3,3,1,3,2]]]]
- ]],
- [&quot;拍動のリズム&quot;, [
-  [&quot;knotted&quot;,&quot;結脈&quot;,&quot;けつみゃく&quot;,&quot;拍動の途中で脈が抜けるように触れます。&quot;,&quot;beats&quot;,[.10,.25,.40,.70,.85]],
-  [&quot;hurried&quot;,&quot;促脈&quot;,&quot;そくみゃく&quot;,&quot;拍動の途中で脈が抜けるように触れます。&quot;,&quot;beats&quot;,[.10,.25,.40,.70,.85]],
-  [&quot;intermittent&quot;,&quot;代脈&quot;,&quot;だいみゃく&quot;,&quot;拍動の途中で脈が抜けるように触れます。&quot;,&quot;beats&quot;,[.10,.25,.40,.70,.85]]
- ]]
-];
-const captions = {floating:&quot;浮脈は浅いところで触れる&quot;,deep:&quot;沈脈は深く押して触れる&quot;,replete:&quot;実脈は押しても力強い&quot;,vacuous:&quot;虚脈は押すとさらに弱くなる&quot;,beats:&quot;拍動の間隔・途切れ方のイメージ&quot;,round:&quot;丸い玉が滑らかに転がるイメージ&quot;,rough:&quot;細く短く、引っかかるようなイメージ&quot;,surge:&quot;勢いよく立ち上がり、ゆっくり引く波&quot;,line:&quot;細い糸のように触れるイメージ&quot;,string:&quot;張った弦が小さく動くイメージ&quot;,rope:&quot;強く張った縄がわずかに動くイメージ&quot;,soft:&quot;浅いところで柔らかく触れるイメージ&quot;};
-const axes = [[&quot;浮&quot;,&quot;沈&quot;],[&quot;数&quot;,&quot;遅&quot;],[&quot;実&quot;,&quot;虚&quot;],[&quot;強&quot;,&quot;弱&quot;],[&quot;大&quot;,&quot;小&quot;],[&quot;高&quot;,&quot;低&quot;]];
-const el = id =&gt; document.getElementById(id);
-function draw(kind, values, ctx) {
- ctx.clearRect(0,0,640,188);
- const blue=&quot;#245785&quot;;
- const paleBlue=&quot;#7094ad&quot;;
- const gold=&quot;#ca7c33&quot;;
- ctx.lineCap=&quot;round&quot;;
- ctx.lineJoin=&quot;round&quot;;
-
- function path(color,width,drawPath,fill) {
-  ctx.beginPath();
-  drawPath();
-  if(fill){
-   ctx.fillStyle=fill;
-   ctx.fill();
-  }
-  ctx.strokeStyle=color;
-  ctx.lineWidth=width;
-  ctx.stroke();
- }
- function line(color,width,...points) {
-  path(color,width,()=&gt;{
-   ctx.moveTo(...points[0]);
-   for(const point of points.slice(1)) ctx.lineTo(...point);
-  });
- }
- function beat(x,y,radius) {
-  path(&quot;#96502c&quot;,4,()=&gt;ctx.arc(x,y,radius,0,Math.PI*2),&quot;#e7a354&quot;);
-  path(&quot;#f8d396&quot;,2,()=&gt;ctx.arc(x-3,y-3,radius*.32,0,Math.PI*2),&quot;#f8d396&quot;);
- }
- function finger(tipY) {
-  path(&quot;#915346&quot;,5,()=&gt;{
-   ctx.moveTo(389,8);
-   ctx.lineTo(461,8);
-   ctx.bezierCurveTo(437,36,394,68,354,tipY-8);
-   ctx.bezierCurveTo(329,tipY+3,314,tipY-2,308,tipY-16);
-   ctx.bezierCurveTo(303,tipY-30,319,tipY-46,339,tipY-58);
-   ctx.quadraticCurveTo(364,25,389,8);
-   ctx.closePath();
-  },&quot;#f4bca5&quot;);
-  path(&quot;#ba7969&quot;,3,()=&gt;{
-   ctx.moveTo(330,tipY-38);
-   ctx.quadraticCurveTo(354,tipY-39,364,tipY-19);
-  });
- }
- function contactMarks(x,y) {
-  line(gold,5,[x-10,y-24],[x-24,y-34]);
-  line(gold,5,[x-14,y-9],[x-34,y-12]);
- }
- if(kind===&quot;beats&quot;){
-  const xFor=value=&gt;52+536*value;
-  const y=93;
-  for(let i=1;i&lt;values.length;i++){
-   const x1=xFor(values[i-1]),x2=xFor(values[i]);
-   // A longer interval in the interrupted examples is shown with a dashed segment.
-   const interrupted=values.length===5 &amp;&amp; values[i]-values[i-1]&gt;.23;
-   ctx.setLineDash(interrupted?[10,10]:[]);
-   line(paleBlue,5,[x1,y],[x2,y]);
-  }
-  ctx.setLineDash([]);
-  for(const value of values) beat(xFor(value),y,19);
-  return;
- }
-
- const depth=kind===&quot;floating&quot; || kind===&quot;deep&quot;;
- const deep=kind===&quot;deep&quot;;
- const weak=kind===&quot;vacuous&quot; || kind===&quot;soft&quot;;
- const y=deep?145:kind===&quot;floating&quot;?106:124;
- const tip=deep?125:kind===&quot;floating&quot;?82:104;
- finger(tip);
-
- if(depth){
-  const skinY=deep?91:85;
-  path(&quot;#b77764&quot;,4,()=&gt;{
-   ctx.moveTo(62,skinY);
-   ctx.quadraticCurveTo(194,skinY-7,273,skinY);
-   ctx.quadraticCurveTo(323,deep?138:skinY+9,401,skinY);
-   ctx.quadraticCurveTo(493,skinY-7,578,skinY);
-  });
-  if(deep){
-   line(gold,5,[481,42],[481,87]);
-   line(gold,5,[470,76],[481,87],[492,76]);
-  } else {
-   contactMarks(283,84);
-  }
- }
-
- if(kind===&quot;round&quot; || kind===&quot;rough&quot;){
-  const smooth=kind===&quot;round&quot;;
-  const points=smooth?[[117,126],[230,117],[344,130],[463,117],[555,125]]:
-   [[112,135],[176,117],[274,139],[329,124],[449,148],[550,125]];
-  if(smooth){
-   path(blue,6,()=&gt;{
-    ctx.moveTo(57,132);
-    ctx.bezierCurveTo(153,132,189,104,259,119);
-    ctx.bezierCurveTo(334,151,395,115,463,117);
-    ctx.quadraticCurveTo(520,117,581,132);
-   });
-  } else {
-   line(blue,5,[57,139],...points,[581,128]);
-  }
-  for(const [x,pointY] of points) beat(x,pointY,smooth?16:11);
-  return;
- }
-
- if(kind===&quot;rope&quot;){
-  for(const offset of [-6,6]){
-   path(blue,6,()=&gt;{
-    ctx.moveTo(67,y+offset);
-    for(let x=67;x&lt;555;x+=34){
-     ctx.quadraticCurveTo(x+17,y-offset,x+34,y+offset);
-    }
-   });
-  }
-  for(let x=84;x&lt;557;x+=39) line(blue,4,[x-9,y+10],[x+9,y-10]);
-  return;
- }
-
- if(kind===&quot;string&quot;){
-  line(blue,7,[69,y],[571,y]);
-  line(paleBlue,4,[69,y-10],[69,y+10]);
-  line(paleBlue,4,[571,y-10],[571,y+10]);
-  return;
- }
-
- const strong=kind===&quot;replete&quot; || kind===&quot;surge&quot;;
- const height=kind===&quot;surge&quot;?37:kind===&quot;replete&quot;?24:kind===&quot;soft&quot;?13:weak?6:12;
- const width=kind===&quot;line&quot;?3:strong?12:weak?4:7;
- path(weak?paleBlue:blue,width,()=&gt;{
-  ctx.moveTo(57,y);
-  ctx.bezierCurveTo(147,y,188,y-height,247,y-height);
-  ctx.bezierCurveTo(293,y-height,305,y+10,361,y+10);
-  ctx.bezierCurveTo(412,y+10,441,y-4,581,y);
- });
- if(strong) contactMarks(272,101);
-}
-function createDetail(group,pulse){
- const [id,name,reading,description,kind,values,profiles]=pulse;
- const card=el(&quot;pulse-detail&quot;).content.firstElementChild.cloneNode(true);
- const canvas=card.querySelector(&quot;canvas&quot;);
- const profile=card.querySelector(&quot;.profile&quot;);
- card.setAttribute(&quot;aria-labelledby&quot;,&quot;pulse-name-&quot;+id);
- card.querySelector(&quot;.category&quot;).textContent=group;
- const ruby=document.createElement(&quot;ruby&quot;);
- const rt=document.createElement(&quot;rt&quot;);
- rt.textContent=reading;
- ruby.append(name,rt);
- const heading=card.querySelector(&quot;.name&quot;);
- heading.id=&quot;pulse-name-&quot;+id;
- heading.append(ruby);
- card.querySelector(&quot;.description&quot;).textContent=description;
- card.querySelector(&quot;figcaption&quot;).textContent=group===&quot;拍動のリズム&quot;?&quot;結脈・促脈・代脈に共通する脈の欠落を図示&quot;:captions[kind];
- canvas.setAttribute(&quot;aria-label&quot;,name+&quot;。&quot;+description);
- draw(kind,values,canvas.getContext(&quot;2d&quot;));
- for(const [label,scores] of profiles ?? []){
-  const title=document.createElement(&quot;h3&quot;);
-  title.textContent=&quot;脈図の目安｜&quot;+label;
-  profile.append(title);
-  scores.forEach((score,index)=&gt;{
-   const row=document.createElement(&quot;div&quot;);
-   row.className=&quot;axis&quot;;
-   const [left,right]=axes[index];
-   row.setAttribute(&quot;aria-label&quot;,left+&quot;から&quot;+right+&quot;、&quot;+(score===null?&quot;評点の記載なし&quot;:score+&quot;点&quot;));
-   const start=document.createElement(&quot;span&quot;), end=document.createElement(&quot;span&quot;), scale=document.createElement(&quot;div&quot;);
-   start.textContent=left;end.textContent=right;scale.className=&quot;scale&quot;;
-   for(const value of [5,4,3,2,1]){
-    const cell=document.createElement(&quot;span&quot;);
-    cell.textContent=value;
-    if(value===score) cell.className=&quot;marked&quot;;
-    scale.append(cell);
-   }
-   row.append(start,scale,end);
-   profile.append(row);
-  });
- }
- return card;
-}
-const summaries = {
- floating:&quot;軽く触れるとよくわかる&quot;, deep:&quot;深く押すとよくわかる&quot;,
- rapid:&quot;拍動が速く続く&quot;, slow:&quot;拍動がゆっくり続く&quot;,
- replete:&quot;深く押しても力強い&quot;, vacuous:&quot;深く押すとさらに弱くなる&quot;,
- slippery:&quot;丸い玉が転がるように滑らか&quot;, choppy:&quot;細く短く、引っかかるように触れる&quot;,
- surging:&quot;太く、寄せる波のように力強い&quot;, fine:&quot;糸のように細いがはっきり触れる&quot;,
- wiry:&quot;弓の弦のようにまっすぐ張る&quot;, tight:&quot;強く張った縄のように触れる&quot;,
- soggy:&quot;浅く、ふわっと柔らかい&quot;, knotted:&quot;拍動が途中で抜ける&quot;,
- hurried:&quot;拍動が途中で抜ける&quot;, intermittent:&quot;拍動が途中で抜ける&quot;
-};
-const selected=new Map();
-function updateSelection(){
- el(&quot;count&quot;).textContent=selected.size+&quot;件選択中&quot;;
- el(&quot;empty&quot;).hidden=selected.size&gt;0;
- el(&quot;view-selection&quot;).hidden=selected.size===0;
- el(&quot;clear&quot;).hidden=selected.size===0;
-}
-for(const [group,pulses] of groups){
- const heading=document.createElement(&quot;h3&quot;);
- heading.textContent=group;
- const options=document.createElement(&quot;div&quot;);
- options.className=&quot;options&quot;;
- for(const pulse of pulses){
-  const button=document.createElement(&quot;button&quot;);
-  button.type=&quot;button&quot;;
-  button.dataset.pulseId=pulse[0];
-  button.className=&quot;pulse-option&quot;;
-  const preview=document.createElement(&quot;canvas&quot;);
-  preview.width=640;
-  preview.height=188;
-  preview.setAttribute(&quot;aria-hidden&quot;,&quot;true&quot;);
-  draw(pulse[4],pulse[5],preview.getContext(&quot;2d&quot;));
-  const copy=document.createElement(&quot;span&quot;);
-  const title=document.createElement(&quot;strong&quot;);
-  const summary=document.createElement(&quot;span&quot;);
-  title.textContent=pulse[1];
-  summary.className=&quot;summary&quot;;
-  summary.textContent=summaries[pulse[0]];
-  copy.append(title,summary);
-  button.append(preview,copy);
-  button.setAttribute(&quot;aria-controls&quot;,&quot;detail&quot;);
-  button.setAttribute(&quot;aria-pressed&quot;,&quot;false&quot;);
-  button.addEventListener(&quot;click&quot;,()=&gt;{
-   const id=pulse[0];
-   const existing=selected.get(id);
-   if(existing){
-    existing.card.remove();
-    selected.delete(id);
-   } else {
-    const card=createDetail(group,pulse);
-    selected.set(id,{button,card});
-    el(&quot;selected-pulses&quot;).append(card);
-   }
-   button.setAttribute(&quot;aria-pressed&quot;,String(selected.has(id)));
-   updateSelection();
-  });
-  options.append(button);
- }
- el(&quot;choices&quot;).append(heading,options);
-}
-el(&quot;clear&quot;).addEventListener(&quot;click&quot;,()=&gt;{
- for(const {button} of selected.values()) button.setAttribute(&quot;aria-pressed&quot;,&quot;false&quot;);
- selected.clear();
- el(&quot;selected-pulses&quot;).replaceChildren();
- updateSelection();
- el(&quot;picker&quot;).focus({preventScroll:true});
-});
-for(const [link,target] of [[&quot;view-selection&quot;,&quot;selection-title&quot;],[&quot;back&quot;,&quot;picker&quot;]]){
- el(link).addEventListener(&quot;click&quot;,event=&gt;{
-  event.preventDefault();
-  el(target).focus();
-  el(target).scrollIntoView({block:&quot;start&quot;});
- });
-}
-// Rows follow the workbook: left/right cun, left/right guan, left/right chi.
-// Each row has five depth slots (shallow to deep): 1 = ○, 2 = ◎, x = ×, - = unmarked.
-const sixCases = [
- [&quot;肝虚熱証&quot;,92, &quot;-222- -222- -1x-- -111- --1x- -11x-&quot;, &quot;441442&quot;],
- [&quot;肝虚寒証&quot;,94, &quot;---11 ---11 ---1x ----1 ---1x ---1x&quot;, &quot;221111&quot;],
- [&quot;腎虚熱証&quot;,96, &quot;--222 --1x- --11- --111 --1x- --1x-&quot;, &quot;441443&quot;],
- [&quot;腎虚寒証&quot;,98, &quot;---11 ---1x ---11 ---1x --1x- ---1x&quot;, &quot;221111&quot;],
- [&quot;肺虚陽経実熱証&quot;,100, &quot;-221- 22x-- -11-- -22x- -11-- -11--&quot;, &quot;555553&quot;],
- [&quot;肺虚寒証&quot;,102, &quot;-11-- -1x-- -11-- -11x- -11-- -11--&quot;, &quot;442222&quot;],
- [&quot;脾虚熱証&quot;,104, &quot;-11x- --111 --11- -11x- --11- --1x-&quot;, &quot;332442&quot;],
- [&quot;脾虚寒証&quot;,106, &quot;--1x- ---1- ---11 --1x- ---1- ---1x&quot;, &quot;221222&quot;],
- [&quot;脾虚陽明経実熱証&quot;,108, &quot;-22x- -222- -111- -22x- -111- -21x-&quot;, &quot;544444&quot;],
- [&quot;脾虚胃実熱証&quot;,110, &quot;--22x ---22 --111 --22x ---11 --11x&quot;, &quot;245442&quot;],
- [&quot;脾虚肝実熱証&quot;,112, &quot;--11x --111 --222 --11x ---11 --11x&quot;, &quot;244442&quot;],
- [&quot;脾虚肝実瘀血証&quot;,114, &quot;---1x ---11 ---22 ---1x ---11 --11x&quot;, &quot;124422&quot;],
- [&quot;肺虚肝実証&quot;,116, &quot;---22 --11x ---22 --111 ---1x ---2x&quot;, &quot;124421&quot;]
-].map(([name,page,marks,overall])=&gt;({name,page,marks:marks.split(&quot; &quot;),overall}));
-const sixPositions = [
- [&quot;左寸口&quot;,&quot;心・上焦&quot;],[&quot;右寸口&quot;,&quot;肺・上焦&quot;],
- [&quot;左関上&quot;,&quot;肝・中焦&quot;],[&quot;右関上&quot;,&quot;脾・中焦&quot;],
- [&quot;左尺中&quot;,&quot;腎・下焦&quot;],[&quot;右尺中&quot;,&quot;命門（心包）・下焦&quot;]
-];
-const depths=[&quot;浅1&quot;,&quot;浅め2&quot;,&quot;中3&quot;,&quot;深め4&quot;,&quot;深5&quot;];
-const markLabels={&quot;1&quot;:&quot;○&quot;,&quot;2&quot;:&quot;◎&quot;,&quot;x&quot;:&quot;×&quot;,&quot;-&quot;:&quot;無印&quot;};
-const sixFields = sixPositions.map(([label,organ])=&gt;{
- const fieldset=document.createElement(&quot;fieldset&quot;);
- const legend=document.createElement(&quot;legend&quot;);
- legend.textContent=label+&quot;（&quot;+organ+&quot;）&quot;;
- const row=document.createElement(&quot;div&quot;);
- row.className=&quot;six-marks&quot;;
- const selects=depths.map(depth=&gt;{
-  const wrapper=document.createElement(&quot;label&quot;);
-  wrapper.append(depth);
-  const select=document.createElement(&quot;select&quot;);
-  select.setAttribute(&quot;aria-label&quot;,label+&quot; &quot;+depth);
-  for(const [value,text] of [[&quot;&quot;,&quot;—&quot;],[&quot;1&quot;,&quot;○&quot;],[&quot;2&quot;,&quot;◎&quot;],[&quot;x&quot;,&quot;×&quot;]]){
-   select.add(new Option(text,value));
-  }
-  wrapper.append(select);
-  row.append(wrapper);
-  return select;
- });
- fieldset.append(legend,row);
- el(&quot;six-positions&quot;).append(fieldset);
- return selects;
-});
-const sixAxisFields=axes.map(([first,last])=&gt;{
- const wrapper=document.createElement(&quot;label&quot;);
- wrapper.append(first+&quot;／&quot;+last);
- const select=document.createElement(&quot;select&quot;);
- select.add(new Option(&quot;未入力&quot;,&quot;&quot;));
- for(const score of [5,4,3,2,1]){
-  const description={5:first,4:&quot;やや&quot;+first,3:&quot;中間&quot;,2:&quot;やや&quot;+last,1:last};
-  select.add(new Option(score+&quot;　&quot;+description[score],score));
- }
- wrapper.append(select);
- el(&quot;six-axes&quot;).append(wrapper);
- return select;
-});
-
-function compareSixCase(example, findings, overall) {
- const matches=[], differences=[], scores=[];
- findings.forEach((row,index)=&gt;{
-  let entered=0, matched=0;
-  row.forEach((value,depth)=&gt;{
-   if(!value) return;
-   entered++;
-   const expected=example.marks[index][depth];
-   const label=sixPositions[index][0]+&quot;・&quot;+depths[depth];
-   if(value===expected){
-    matched++;
-    matches.push(label+&quot; &quot;+markLabels[value]);
-   } else {
-    differences.push(label+&quot; &quot;+markLabels[value]+&quot;（例図 &quot;+markLabels[expected]+&quot;）&quot;);
-   }
-  });
-  if(entered) scores.push(matched/entered);
- });
- overall.forEach((value,index)=&gt;{
-  if(!value) return;
-  const expected=example.overall[index];
-  const label=axes[index].join(&quot;／&quot;)+&quot; &quot;+value;
-  scores.push(Number(value===expected));
-  if(value===expected) matches.push(label);
-  else differences.push(label+&quot;（例図 &quot;+expected+&quot;）&quot;);
- });
- return {example,matches,differences,score:scores.reduce((sum,score)=&gt;sum+score,0)/(scores.length || 1)};
-}
-
-function showSixResults(findings,overall) {
- const output=el(&quot;six-output&quot;);
- output.replaceChildren();
- const positionsEntered=findings.filter(row=&gt;row.some(Boolean)).length;
- const axesEntered=overall.filter(Boolean).length;
- const notice=document.createElement(&quot;p&quot;);
- output.append(notice);
- if(positionsEntered&lt;2 &amp;&amp; !(positionsEntered===1 &amp;&amp; axesEntered&gt;=2)){
-  notice.textContent=&quot;左右の寸・関・尺から2部位以上、または1部位と脈全体の特徴2項目以上を入力してください。&quot;;
-  return;
- }
- const candidates=sixCases.map(example=&gt;compareSixCase(example,findings,overall))
-  .filter(candidate=&gt;candidate.score&gt;=0.5)
-  .sort((a,b)=&gt;b.score-a.score);
- if(!candidates.length){
-  notice.textContent=&quot;この入力と半数以上一致する資料例はありません。押す深さや未入力の部位を確認してください。&quot;;
-  return;
- }
- notice.textContent=&quot;資料の例に近い順です。同程度の候補は並べて表示します。&quot;;
- const cutoff=candidates[Math.min(2,candidates.length-1)].score;
- for(const candidate of candidates.filter(item=&gt;item.score&gt;=cutoff-1e-9)){
-  const card=document.createElement(&quot;article&quot;);
-  card.className=&quot;six-result-card&quot;;
-  const title=document.createElement(&quot;h4&quot;);
-  title.textContent=candidate.example.name;
-  const citation=document.createElement(&quot;p&quot;);
-  citation.className=&quot;six-citation&quot;;
-  citation.textContent=&quot;資料の照合に使用した例図｜p.&quot;+candidate.example.page;
-  card.append(title,citation);
-  const list=document.createElement(&quot;ul&quot;);
-  for(const [label,items] of [[&quot;一致した所見&quot;,candidate.matches],[&quot;異なる所見&quot;,candidate.differences]]){
-   const item=document.createElement(&quot;li&quot;);
-   const heading=document.createElement(&quot;strong&quot;);
-   heading.textContent=label+&quot;　&quot;;
-   item.append(heading,items.length?items.join(&quot;、&quot;):&quot;なし&quot;);
-   list.append(item);
-  }
-  card.append(list);
-  output.append(card);
- }
-}
-
-const sixForm=el(&quot;six-form&quot;);
-sixForm.addEventListener(&quot;submit&quot;,event=&gt;{
- event.preventDefault();
- showSixResults(sixFields.map(row=&gt;row.map(field=&gt;field.value)),sixAxisFields.map(field=&gt;field.value));
- el(&quot;six-results&quot;).hidden=false;
- el(&quot;six-result-title&quot;).focus();
-});
-for(const eventName of [&quot;change&quot;,&quot;reset&quot;]){
- sixForm.addEventListener(eventName,()=&gt;{el(&quot;six-results&quot;).hidden=true;});
-}
-const examplePicker=el(&quot;six-example&quot;);
-sixCases.forEach(({name},index)=&gt;examplePicker.add(new Option(name,index)));
-el(&quot;six-load-example&quot;).addEventListener(&quot;click&quot;,()=&gt;{
- const example=sixCases[Number(examplePicker.value)];
- sixFields.forEach((row,index)=&gt;row.forEach((field,depth)=&gt;{
-  const mark=example.marks[index][depth];
-  field.value=mark===&quot;-&quot;?&quot;&quot;:mark;
- }));
- sixAxisFields.forEach((field,index)=&gt;{field.value=example.overall[index];});
- sixForm.requestSubmit();
-});
-
-window.kampoPulse = {
-  read() {
-    const positions = sixFields.map(row =&gt; row.map(field =&gt; field.value));
-    const axes = sixAxisFields.map(field =&gt; field.value);
-    showSixResults(positions, axes);
-    const labels = [...sixFields.flat(), ...sixAxisFields]
-      .filter(field =&gt; field.value)
-      .map(field =&gt; (field.getAttribute(&#x27;aria-label&#x27;) || field.parentElement.firstChild.textContent) + &#x27; &#x27; + field.selectedOptions[0].textContent);
-    return {
-      ids: [...selected.keys()],
-      names: [...selected.values()].map(({button}) =&gt; button.querySelector(&#x27;strong&#x27;).textContent),
-      labels,
-      examples: [...el(&#x27;six-output&#x27;).querySelectorAll(&#x27;h4&#x27;)].map(item =&gt; item.textContent)
-    };
-  },
-  reset() {
-    sixForm.reset();
-    for (const {button} of [...selected.values()]) button.click();
-    el(&#x27;six-output&#x27;).replaceChildren();
-  }
-};
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;"
-    style="display:block;width:100%;height:34rem;border:0;margin-top:1rem"></iframe>
-  <button id="finish-pulse" type="button">舌診へ</button>
+  <p>当てはまる脈を選んでください。複数選べます。未入力でも進めます。</p>
+  <div id="pulse-options"></div>
+  <div class="pulse-actions">
+    <p id="pulse-count" role="status">未選択</p>
+    <button id="finish-pulse" type="button">舌診へ</button>
+  </div>
 </section>
     <section class="panel" id="tongue" aria-labelledby="tongue-title" hidden>
       <h2 id="tongue-title">舌診</h2>
@@ -773,15 +222,13 @@ window.kampoPulse = {
       headache: {
         pages: "頭痛（p.12–13）",
         questions: [
-          { id: "pain", label: "痛みの性状", options: ["ズキズキする", "締め付けられる", "その他"] },
-          { id: "cold", label: "冷え", options: ["あり", "なし"] },
-          { id: "pattern", label: "虚実（医師の所見）", options: ["虚証", "虚実間証", "実証"] }
+          { id: "pain", label: "痛みの性状", options: ["ズキズキする", "締め付けられる", "その他"] }
         ],
         rules: [
-          { when: { pain: "ズキズキする", cold: "あり" }, name: "呉茱萸湯", features: ["cold"] },
-          { when: { pain: "ズキズキする", cold: "なし" }, name: "五苓散" },
-          { when: { pain: "締め付けられる", cold: "なし" }, name: "釣藤散" },
-          { when: { pain: "その他", cold: "なし" }, name: "川芎茶調散" }
+          { when: { pain: "ズキズキする" }, name: "呉茱萸湯", features: ["cold"] },
+          { when: { pain: "ズキズキする" }, name: "五苓散" },
+          { when: { pain: "締め付けられる" }, name: "釣藤散" },
+          { when: { pain: "その他" }, name: "川芎茶調散" }
         ]
       },
       rhinitis: {
@@ -1840,7 +1287,9 @@ window.kampoPulse = {
     function resetAnswers() {
       form.reset();
       supportOptions.replaceChildren();
-      pulseFrame.contentWindow.kampoPulse?.reset();
+      for (const name of selectedPulses) pulseButtons.get(name).setAttribute('aria-pressed', 'false');
+      selectedPulses.clear();
+      updatePulseSelection();
       tongueInputs.forEach(input => { input.checked = false; });
       findings.clear();
       strengthSelect.value = '';
@@ -2525,7 +1974,216 @@ window.kampoPulse = {
     const supportPage = document.querySelector('#support-page');
     const supportOptions = document.querySelector('#support-options');
     const pulsePage = document.querySelector('#pulse-page');
-    const pulseFrame = document.querySelector('#pulse-frame');
+    const pulseGroups = [
+ ["脈を感じる深さ", [
+  ["floating","浮脈","floating"],
+  ["deep","沈脈","deep"]
+ ]],
+ ["拍動の速さ", [
+  ["rapid","数脈","beats",[.10,.25,.40,.55,.70,.85]],
+  ["slow","遅脈","beats",[.18,.50,.82]]
+ ]],
+ ["力と滑らかさ", [
+  ["replete","実脈","replete"],
+  ["vacuous","虚脈","vacuous"],
+  ["slippery","滑脈","round"],
+  ["choppy","渋脈","rough"]
+ ]],
+ ["幅と張り・柔らかさ", [
+  ["surging","洪脈","surge"],
+  ["fine","細脈","line"],
+  ["wiry","弦脈","string"],
+  ["tight","緊脈","rope"],
+  ["soggy","濡脈","soft"]
+ ]],
+ ["拍動のリズム", [
+  ["knotted","結脈","beats",[.10,.25,.40,.70,.85]],
+  ["hurried","促脈","beats",[.10,.25,.40,.70,.85]],
+  ["intermittent","代脈","beats",[.10,.25,.40,.70,.85]]
+ ]]
+];
+    const pulseSummaries = {
+ floating:"軽く触れるとよくわかる", deep:"深く押すとよくわかる",
+ rapid:"拍動が速く続く", slow:"拍動がゆっくり続く",
+ replete:"深く押しても力強い", vacuous:"深く押すとさらに弱くなる",
+ slippery:"丸い玉が転がるように滑らか", choppy:"細く短く、引っかかるように触れる",
+ surging:"太く、寄せる波のように力強い", fine:"糸のように細いがはっきり触れる",
+ wiry:"弓の弦のようにまっすぐ張る", tight:"強く張った縄のように触れる",
+ soggy:"浅く、ふわっと柔らかい", knotted:"拍動が途中で抜ける",
+ hurried:"拍動が途中で抜ける", intermittent:"拍動が途中で抜ける"
+};
+    function drawPulse(kind, values, ctx) {
+ ctx.clearRect(0,0,640,188);
+ const blue="#245785";
+ const paleBlue="#7094ad";
+ const gold="#ca7c33";
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+
+ function path(color,width,drawPath,fill) {
+  ctx.beginPath();
+  drawPath();
+  if(fill){
+   ctx.fillStyle=fill;
+   ctx.fill();
+  }
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.stroke();
+ }
+ function line(color,width,...points) {
+  path(color,width,()=>{
+   ctx.moveTo(...points[0]);
+   for(const point of points.slice(1)) ctx.lineTo(...point);
+  });
+ }
+ function beat(x,y,radius) {
+  path("#96502c",4,()=>ctx.arc(x,y,radius,0,Math.PI*2),"#e7a354");
+  path("#f8d396",2,()=>ctx.arc(x-3,y-3,radius*.32,0,Math.PI*2),"#f8d396");
+ }
+ function finger(tipY) {
+  path("#915346",5,()=>{
+   ctx.moveTo(389,8);
+   ctx.lineTo(461,8);
+   ctx.bezierCurveTo(437,36,394,68,354,tipY-8);
+   ctx.bezierCurveTo(329,tipY+3,314,tipY-2,308,tipY-16);
+   ctx.bezierCurveTo(303,tipY-30,319,tipY-46,339,tipY-58);
+   ctx.quadraticCurveTo(364,25,389,8);
+   ctx.closePath();
+  },"#f4bca5");
+  path("#ba7969",3,()=>{
+   ctx.moveTo(330,tipY-38);
+   ctx.quadraticCurveTo(354,tipY-39,364,tipY-19);
+  });
+ }
+ function contactMarks(x,y) {
+  line(gold,5,[x-10,y-24],[x-24,y-34]);
+  line(gold,5,[x-14,y-9],[x-34,y-12]);
+ }
+ if(kind==="beats"){
+  const xFor=value=>52+536*value;
+  const y=93;
+  for(let i=1;i<values.length;i++){
+   const x1=xFor(values[i-1]),x2=xFor(values[i]);
+   // A longer interval in the interrupted examples is shown with a dashed segment.
+   const interrupted=values.length===5 && values[i]-values[i-1]>.23;
+   ctx.setLineDash(interrupted?[10,10]:[]);
+   line(paleBlue,5,[x1,y],[x2,y]);
+  }
+  ctx.setLineDash([]);
+  for(const value of values) beat(xFor(value),y,19);
+  return;
+ }
+
+ const depth=kind==="floating" || kind==="deep";
+ const deep=kind==="deep";
+ const weak=kind==="vacuous" || kind==="soft";
+ const y=deep?145:kind==="floating"?106:124;
+ const tip=deep?125:kind==="floating"?82:104;
+ finger(tip);
+
+ if(depth){
+  const skinY=deep?91:85;
+  path("#b77764",4,()=>{
+   ctx.moveTo(62,skinY);
+   ctx.quadraticCurveTo(194,skinY-7,273,skinY);
+   ctx.quadraticCurveTo(323,deep?138:skinY+9,401,skinY);
+   ctx.quadraticCurveTo(493,skinY-7,578,skinY);
+  });
+  if(deep){
+   line(gold,5,[481,42],[481,87]);
+   line(gold,5,[470,76],[481,87],[492,76]);
+  } else {
+   contactMarks(283,84);
+  }
+ }
+
+ if(kind==="round" || kind==="rough"){
+  const smooth=kind==="round";
+  const points=smooth?[[117,126],[230,117],[344,130],[463,117],[555,125]]:
+   [[112,135],[176,117],[274,139],[329,124],[449,148],[550,125]];
+  if(smooth){
+   path(blue,6,()=>{
+    ctx.moveTo(57,132);
+    ctx.bezierCurveTo(153,132,189,104,259,119);
+    ctx.bezierCurveTo(334,151,395,115,463,117);
+    ctx.quadraticCurveTo(520,117,581,132);
+   });
+  } else {
+   line(blue,5,[57,139],...points,[581,128]);
+  }
+  for(const [x,pointY] of points) beat(x,pointY,smooth?16:11);
+  return;
+ }
+
+ if(kind==="rope"){
+  for(const offset of [-6,6]){
+   path(blue,6,()=>{
+    ctx.moveTo(67,y+offset);
+    for(let x=67;x<555;x+=34){
+     ctx.quadraticCurveTo(x+17,y-offset,x+34,y+offset);
+    }
+   });
+  }
+  for(let x=84;x<557;x+=39) line(blue,4,[x-9,y+10],[x+9,y-10]);
+  return;
+ }
+
+ if(kind==="string"){
+  line(blue,7,[69,y],[571,y]);
+  line(paleBlue,4,[69,y-10],[69,y+10]);
+  line(paleBlue,4,[571,y-10],[571,y+10]);
+  return;
+ }
+
+ const strong=kind==="replete" || kind==="surge";
+ const height=kind==="surge"?37:kind==="replete"?24:kind==="soft"?13:weak?6:12;
+ const width=kind==="line"?3:strong?12:weak?4:7;
+ path(weak?paleBlue:blue,width,()=>{
+  ctx.moveTo(57,y);
+  ctx.bezierCurveTo(147,y,188,y-height,247,y-height);
+  ctx.bezierCurveTo(293,y-height,305,y+10,361,y+10);
+  ctx.bezierCurveTo(412,y+10,441,y-4,581,y);
+ });
+ if(strong) contactMarks(272,101);
+}
+
+    const selectedPulses = new Set();
+    const pulseButtons = new Map();
+    const pulseCount = document.querySelector('#pulse-count');
+    const pulseOptions = document.querySelector('#pulse-options');
+    for (const [group, pulses] of pulseGroups) {
+      appendText(pulseOptions, 'h3', group);
+      const options = pulseOptions.appendChild(document.createElement('div'));
+      options.className = 'pulse-group';
+      for (const [id, name, kind, values] of pulses) {
+        const button = options.appendChild(document.createElement('button'));
+        button.type = 'button';
+        button.className = 'pulse-choice';
+        button.dataset.pulseId = id;
+        button.setAttribute('aria-pressed', 'false');
+        const canvas = button.appendChild(document.createElement('canvas'));
+        canvas.width = 640;
+        canvas.height = 188;
+        canvas.setAttribute('aria-hidden', 'true');
+        const context = canvas.getContext('2d');
+        if (context) drawPulse(kind, values, context);
+        appendText(button, 'strong', name);
+        appendText(button, 'small', pulseSummaries[id]);
+        pulseButtons.set(name, button);
+        button.onclick = () => {
+          if (selectedPulses.has(name)) selectedPulses.delete(name);
+          else selectedPulses.add(name);
+          button.setAttribute('aria-pressed', String(selectedPulses.has(name)));
+          updatePulseSelection();
+        };
+      }
+    }
+
+    function updatePulseSelection() {
+      pulseCount.textContent = selectedPulses.size ? selectedPulses.size + '件選択中' : '未選択';
+    }
+
     const modelPanel = document.querySelector('#model-panel');
     const unavailable = document.querySelector('#model-unavailable');
     const modelResult = document.querySelector('#model-result');
@@ -2549,10 +2207,6 @@ window.kampoPulse = {
 
     document.querySelector('#finish-support').onclick = () => showStep(7);
     document.querySelector('#finish-pulse').onclick = () => showStep(6);
-    document.querySelector('a[href="#finish-pulse"]').onclick = event => {
-      event.preventDefault();
-      showStep(6);
-    };
 
     function activePatterns() {
       return patternData.filter(([group]) => group === topicGroups[topicSelect.value]);
@@ -2594,19 +2248,15 @@ window.kampoPulse = {
       if (!proMode.checked) return;
       modelResult.replaceChildren();
       modelPayload = null;
-      const pulse = pulseFrame.contentWindow.kampoPulse?.read() ?? {ids:[], names:[], labels:[], examples:[]};
+      const pulse = [...selectedPulses];
       const tongue = tongueFindings.filter(([id]) => tongueInputs.get(id).checked).map(([, name]) => name);
       const abdomen = selectedAbdomenLabels();
       const extra = [...supportOptions.querySelectorAll('input:checked')].map(input => input.value);
       const report = document.querySelector('#integrated-findings');
       report.replaceChildren();
-      appendText(report, 'p', '病脈：' + (pulse.names.join('、') || '未入力'));
-      const pulseDetails = report.appendChild(document.createElement('details'));
-      appendText(pulseDetails, 'summary', '六部定位脈診の入力と資料例');
-      appendText(pulseDetails, 'p', pulse.labels.join('、') || '未入力');
-      if (pulse.examples.length) appendText(pulseDetails, 'p', '近い資料例：' + pulse.examples.join('、'));
+      appendText(report, 'p', '病脈：' + (pulse.join('、') || '未入力'));
 
-      const confirmed = new Set([...extra, ...pulse.names, ...tongue]);
+      const confirmed = new Set([...extra, ...pulse, ...tongue]);
       const abdominalIds = new Set([...findings.values()].flatMap(ids => [...ids]));
       const abdominalTerms = {
         rib:'胸脇苦満', splash:'振水音', full:'みぞおちのつかえ',
