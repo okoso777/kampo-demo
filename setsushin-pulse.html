@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>切診｜六部定位脈診と病脈</title>
+<title>切診｜病脈</title>
 <style>
 :root{color-scheme:light;--ink:#192a26;--muted:#4a6159;--line:#d4e1db;--accent:#17644f;--paper:#f3f7f4}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}header{background:#163c33;color:white;padding:28px max(20px,calc((100vw - 1000px)/2))}h1{font-size:clamp(1.65rem,5vw,2.5rem);margin:0}header p{margin:4px 0 0;color:#daeee5}main{max-width:1040px;margin:auto;padding:22px 16px 44px}.layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.65fr);gap:22px;align-items:start}section,article{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}h2,h3,p,figure{margin:0}h2{font-size:1.4rem}h3{font-size:1rem;margin-top:16px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}button{min-height:46px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;border-radius:10px;cursor:pointer}button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}button:focus-visible{outline:3px solid #a35a1e;outline-offset:3px}#detail{scroll-margin-top:12px}.category,small,figcaption,.notes{color:var(--muted)}.pulse-detail h3{font-size:1.65rem;margin:0}.pulse-detail h4{margin:0}ruby rt{font-size:.55em}figure{margin:14px 0;background:#edf6f1;border-radius:12px;padding:12px}canvas{display:block;width:100%;height:auto}figcaption{font-size:.83rem}.note{margin-top:12px}.axis{display:grid;grid-template-columns:3em 1fr 3em;gap:8px;align-items:center;font-size:.86rem;margin:5px 0}.axis span:last-child{text-align:right}.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.scale span{text-align:center!important;background:#edf3ef;border-radius:4px}.scale .marked{background:var(--accent);color:white;font-weight:bold}.notes{margin-top:18px;font-size:.85rem}summary{cursor:pointer}#back{display:inline-block;margin-top:16px;color:var(--accent)}@media(max-width:700px){.layout{grid-template-columns:1fr}}
 
@@ -21,62 +21,11 @@
 .selection-bar button{min-height:36px;padding:0 8px}
 .pulse-option strong::before{content:"□";margin-right:.45em}
 .pulse-option[aria-pressed=true] strong::before{content:"✓"}
-.pulse-nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:14px}
-.pulse-nav a,.six-position a{color:var(--accent);font-weight:650}
-.six-position{margin-bottom:22px;scroll-margin-top:12px}
-.six-legend,.six-method,.six-citation{color:var(--muted);font-size:.91rem}
-.six-legend,.six-method,.six-overall{margin-top:14px}
-.six-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
-.six-grid fieldset{min-width:0;margin:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7faf8}
-.six-grid legend{font-weight:700;padding:0 4px}
-.six-marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.six-marks label{text-align:center;font-size:.78rem;line-height:1.4}
-.six-marks select,.six-overall select{width:100%}
-.six-position select{font:inherit;font-size:16px;color:var(--ink);min-height:42px;background:white;border:1px solid #aabfb5;border-radius:8px;padding:3px}
-.six-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.six-actions button{padding:6px 12px}
-.six-actions .primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}
-#six-results{border-top:1px solid var(--line);margin-top:18px;padding-top:2px}
-#six-result-title{scroll-margin-top:12px}
-.six-result-card{margin-top:9px;background:#f7faf8;padding:12px;border-radius:12px}
-.six-result-card h4{margin:0}
-.six-result-card ul{margin:4px 0 0;padding-left:1.4em;font-size:.91rem}
-@media(max-width:580px){.six-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><h1>切診｜脈診</h1><p>六部定位脈診と病脈のイラスト</p></header>
+<header><h1>切診｜脈診</h1><p>病脈のイラスト</p></header>
 <main>
-<nav class="pulse-nav" aria-label="脈診メニュー"><a href="#six-position">六部定位脈診</a><a href="#picker">イラストで病脈を選ぶ</a></nav>
-<section class="six-position" id="six-position" aria-labelledby="six-title">
-<h2 id="six-title">六部定位脈診</h2>
-<p>手のひら側から寸・関・尺の順です。左右それぞれ、わかる深さの所見を入力してください。</p>
-<form id="six-form">
-<p class="six-legend">○ 触れる　◎ 強く触れる　× 虚を感じる</p>
-<div id="six-positions" class="six-grid"></div>
-<details class="six-overall">
-<summary>脈全体の特徴を入力する（任意）</summary>
-<div id="six-axes" class="six-grid"></div>
-</details>
-<div class="six-actions">
-<button type="submit" class="primary">証の候補を見る</button>
-<button type="reset">入力を消す</button>
-</div>
-</form>
-<div id="six-results" aria-labelledby="six-result-title" hidden>
-<h3 id="six-result-title" tabindex="-1">証の候補</h3>
-<div id="six-output" aria-live="polite"></div>
-</div>
-<details class="six-method">
-<summary>資料・照合方法・例題</summary>
-<p>『よくわかる経絡治療 脈診ワークブック』第1章（6〜8ページ）および第6章（92〜117ページ）の13例を参照しています。脈図の記号を上から5段に対応させ、入力した段の一致率を部位ごとに計算します。脈全体の特徴は、選んだ評点が例図と一致するかを軸ごとに比べます。各部位・各軸を同じ重みで集計し、一致が半数以上の例を近い順に表示します。順位は資料との照合の目安です。臨床では他の所見と合わせて評価してください。</p>
-<div class="six-actions">
-<label for="six-example">資料の例題を選ぶ</label><select id="six-example"></select>
-<button type="button" id="six-load-example">例題の所見で入力を置き換える</button>
-</div>
-</details>
-</section>
-
 <div class="layout">
 <section aria-labelledby="picker"><h2 id="picker" tabindex="-1">病脈を選ぶ</h2>
 <p>複数選択できます。もう一度押すと解除できます。</p>
@@ -386,158 +335,6 @@ for(const [link,target] of [["view-selection","selection-title"],["back","picker
   el(target).scrollIntoView({block:"start"});
  });
 }
-// Rows follow the workbook: left/right cun, left/right guan, left/right chi.
-// Each row has five depth slots (shallow to deep): 1 = ○, 2 = ◎, x = ×, - = unmarked.
-const sixCases = [
- ["肝虚熱証",92, "-222- -222- -1x-- -111- --1x- -11x-", "441442"],
- ["肝虚寒証",94, "---11 ---11 ---1x ----1 ---1x ---1x", "221111"],
- ["腎虚熱証",96, "--222 --1x- --11- --111 --1x- --1x-", "441443"],
- ["腎虚寒証",98, "---11 ---1x ---11 ---1x --1x- ---1x", "221111"],
- ["肺虚陽経実熱証",100, "-221- 22x-- -11-- -22x- -11-- -11--", "555553"],
- ["肺虚寒証",102, "-11-- -1x-- -11-- -11x- -11-- -11--", "442222"],
- ["脾虚熱証",104, "-11x- --111 --11- -11x- --11- --1x-", "332442"],
- ["脾虚寒証",106, "--1x- ---1- ---11 --1x- ---1- ---1x", "221222"],
- ["脾虚陽明経実熱証",108, "-22x- -222- -111- -22x- -111- -21x-", "544444"],
- ["脾虚胃実熱証",110, "--22x ---22 --111 --22x ---11 --11x", "245442"],
- ["脾虚肝実熱証",112, "--11x --111 --222 --11x ---11 --11x", "244442"],
- ["脾虚肝実瘀血証",114, "---1x ---11 ---22 ---1x ---11 --11x", "124422"],
- ["肺虚肝実証",116, "---22 --11x ---22 --111 ---1x ---2x", "124421"]
-].map(([name,page,marks,overall])=>({name,page,marks:marks.split(" "),overall}));
-const sixPositions = [
- ["左寸口","心・上焦"],["右寸口","肺・上焦"],
- ["左関上","肝・中焦"],["右関上","脾・中焦"],
- ["左尺中","腎・下焦"],["右尺中","命門（心包）・下焦"]
-];
-const depths=["浅1","浅め2","中3","深め4","深5"];
-const markLabels={"1":"○","2":"◎","x":"×","-":"無印"};
-const sixFields = sixPositions.map(([label,organ])=>{
- const fieldset=document.createElement("fieldset");
- const legend=document.createElement("legend");
- legend.textContent=label+"（"+organ+"）";
- const row=document.createElement("div");
- row.className="six-marks";
- const selects=depths.map(depth=>{
-  const wrapper=document.createElement("label");
-  wrapper.append(depth);
-  const select=document.createElement("select");
-  select.setAttribute("aria-label",label+" "+depth);
-  for(const [value,text] of [["","—"],["1","○"],["2","◎"],["x","×"]]){
-   select.add(new Option(text,value));
-  }
-  wrapper.append(select);
-  row.append(wrapper);
-  return select;
- });
- fieldset.append(legend,row);
- el("six-positions").append(fieldset);
- return selects;
-});
-const sixAxisFields=axes.map(([first,last])=>{
- const wrapper=document.createElement("label");
- wrapper.append(first+"／"+last);
- const select=document.createElement("select");
- select.add(new Option("未入力",""));
- for(const score of [5,4,3,2,1]){
-  const description={5:first,4:"やや"+first,3:"中間",2:"やや"+last,1:last};
-  select.add(new Option(score+"　"+description[score],score));
- }
- wrapper.append(select);
- el("six-axes").append(wrapper);
- return select;
-});
-
-function compareSixCase(example, findings, overall) {
- const matches=[], differences=[], scores=[];
- findings.forEach((row,index)=>{
-  let entered=0, matched=0;
-  row.forEach((value,depth)=>{
-   if(!value) return;
-   entered++;
-   const expected=example.marks[index][depth];
-   const label=sixPositions[index][0]+"・"+depths[depth];
-   if(value===expected){
-    matched++;
-    matches.push(label+" "+markLabels[value]);
-   } else {
-    differences.push(label+" "+markLabels[value]+"（例図 "+markLabels[expected]+"）");
-   }
-  });
-  if(entered) scores.push(matched/entered);
- });
- overall.forEach((value,index)=>{
-  if(!value) return;
-  const expected=example.overall[index];
-  const label=axes[index].join("／")+" "+value;
-  scores.push(Number(value===expected));
-  if(value===expected) matches.push(label);
-  else differences.push(label+"（例図 "+expected+"）");
- });
- return {example,matches,differences,score:scores.reduce((sum,score)=>sum+score,0)/(scores.length || 1)};
-}
-
-function showSixResults(findings,overall) {
- const output=el("six-output");
- output.replaceChildren();
- const positionsEntered=findings.filter(row=>row.some(Boolean)).length;
- const axesEntered=overall.filter(Boolean).length;
- const notice=document.createElement("p");
- output.append(notice);
- if(positionsEntered<2 && !(positionsEntered===1 && axesEntered>=2)){
-  notice.textContent="左右の寸・関・尺から2部位以上、または1部位と脈全体の特徴2項目以上を入力してください。";
-  return;
- }
- const candidates=sixCases.map(example=>compareSixCase(example,findings,overall))
-  .filter(candidate=>candidate.score>=0.5)
-  .sort((a,b)=>b.score-a.score);
- if(!candidates.length){
-  notice.textContent="この入力と半数以上一致する資料例はありません。押す深さや未入力の部位を確認してください。";
-  return;
- }
- notice.textContent="資料の例に近い順です。同程度の候補は並べて表示します。";
- const cutoff=candidates[Math.min(2,candidates.length-1)].score;
- for(const candidate of candidates.filter(item=>item.score>=cutoff-1e-9)){
-  const card=document.createElement("article");
-  card.className="six-result-card";
-  const title=document.createElement("h4");
-  title.textContent=candidate.example.name;
-  const citation=document.createElement("p");
-  citation.className="six-citation";
-  citation.textContent="資料の照合に使用した例図｜p."+candidate.example.page;
-  card.append(title,citation);
-  const list=document.createElement("ul");
-  for(const [label,items] of [["一致した所見",candidate.matches],["異なる所見",candidate.differences]]){
-   const item=document.createElement("li");
-   const heading=document.createElement("strong");
-   heading.textContent=label+"　";
-   item.append(heading,items.length?items.join("、"):"なし");
-   list.append(item);
-  }
-  card.append(list);
-  output.append(card);
- }
-}
-
-const sixForm=el("six-form");
-sixForm.addEventListener("submit",event=>{
- event.preventDefault();
- showSixResults(sixFields.map(row=>row.map(field=>field.value)),sixAxisFields.map(field=>field.value));
- el("six-results").hidden=false;
- el("six-result-title").focus();
-});
-for(const eventName of ["change","reset"]){
- sixForm.addEventListener(eventName,()=>{el("six-results").hidden=true;});
-}
-const examplePicker=el("six-example");
-sixCases.forEach(({name},index)=>examplePicker.add(new Option(name,index)));
-el("six-load-example").addEventListener("click",()=>{
- const example=sixCases[Number(examplePicker.value)];
- sixFields.forEach((row,index)=>row.forEach((field,depth)=>{
-  const mark=example.marks[index][depth];
-  field.value=mark==="-"?"":mark;
- }));
- sixAxisFields.forEach((field,index)=>{field.value=example.overall[index];});
- sixForm.requestSubmit();
-});
 </script>
 </body>
 </html>
