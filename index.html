@@ -180,12 +180,13 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     </section>
     <section class="panel" aria-labelledby="result-title">
       <h2 id="result-title">5. 性状に対応する方剤</h2>
-      <button id="restart" type="button">最初に戻る</button>
+      <ul id="professional-candidates" aria-label="候補の方剤" hidden></ul>
       <p id="result" role="status" aria-atomic="true">主訴と所見を選んでください。</p>
+      <button id="restart" type="button">最初に戻る</button>
 
       <section id="integrated-result" hidden>
         <h3>四診の照合</h3>
-        <p class="note">資料と入力所見を照合する学習用の診断支援です。既存の方剤例も下に表示します。</p>
+        <p class="note">資料と入力所見を照合する学習用の診断支援です。</p>
         <div id="integrated-findings"></div>
         <div id="integrated-patterns"></div>
         <div id="model-panel" hidden>
@@ -196,7 +197,6 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         </div>
         <p id="model-unavailable" class="note">AIを使う場合は、接続用サーバーでこのアプリを開いてください。</p>
       </section>
-      <ul id="professional-candidates" aria-label="候補の方剤" hidden></ul>
       <dl id="answer-summary" class="answer-summary" aria-label="問診の回答と対応する方剤例"></dl>
 
       <section id="tongue-result" aria-labelledby="tongue-result-title" hidden>
@@ -2292,13 +2292,13 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       for (const pattern of ranked) {
         const item = appendText(list, 'li', '');
         appendText(item, 'strong', pattern.name);
+        if (pattern.options.length) appendText(item, 'p', '方剤例：' + formulaNames(pattern.options));
         const evidence = [...new Set([...pattern.matches, ...pattern.options.flatMap(option => option.matches)])];
         appendText(item, 'p', '一致した所見：' + evidence.join('、'));
         appendText(item, 'p', '追加確認：' + (pattern.questions.slice(0, 4).join('、') || '一覧の所見は入力済み'));
-        const details = item.appendChild(document.createElement('details'));
-        appendText(details, 'summary', '方剤例と判別所見');
+        appendText(item, 'h4', '方剤例と判別所見');
         for (const option of pattern.options) {
-          appendText(details, 'p', option.name + '｜一致：' + (option.matches.join('、') || '未確認') +
+          appendText(item, 'p', option.name + '｜一致：' + (option.matches.join('、') || '未確認') +
             (option.questions.length ? '｜追加確認：' + option.questions.join('、') : ''));
         }
       }
