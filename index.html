@@ -53,6 +53,44 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     .pro-switch input:checked { background:#245b49; }
     .pro-switch input:checked::after { left:32px; }
     #stepnav span { overflow-wrap:anywhere; }
+    #stepnav .mobile-progress { display:none; }
+    #stepnav button {
+      margin:0;
+      padding:4px;
+      color:#245b49;
+      background:transparent;
+      border:0;
+      font:inherit;
+      text-decoration:underline;
+    }
+    #stepnav button:focus-visible, #stepnav summary:focus-visible {
+      outline:2px solid #245b49;
+      outline-offset:2px;
+    }
+    @media (max-width:720px) {
+      #stepnav { display:block; }
+      #stepnav > span { display:none; }
+      #stepnav .mobile-progress { display:block; }
+      #stepnav .mobile-progress p {
+        display:flex;
+        justify-content:space-between;
+        gap:12px;
+        margin:0 0 6px;
+        color:#245b49;
+        font-size:14px;
+      }
+      #stepnav .mobile-progress small { font:inherit; white-space:nowrap; }
+      #stepnav details { margin-top:8px; }
+      #stepnav summary { cursor:pointer; min-height:44px; padding:10px 0; color:#245b49; }
+      #stepnav ul { margin:0 0 8px; padding:0; list-style:none; }
+      #stepnav li button { width:100%; min-height:44px; text-align:left; }
+      #stepnav progress {
+        display:block;
+        width:100%;
+        height:6px;
+        accent-color:#245b49;
+      }
+    }
     .abdomen-map { position:relative; width:min(100%,340px); aspect-ratio:1/1.04; margin:8px auto; }
     .abdomen-map canvas { position:absolute; width:100%; height:100%; }
     .abdomen-map button { position:absolute; width:auto; min-height:44px; margin:0; padding:5px 7px; transform:translate(-50%,-50%); background:#fff; color:#245b49; font-size:.8rem; white-space:nowrap; }
@@ -858,7 +896,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "26",
     "2",
     "otsuka",
-    "大塚の臍痛点"
+    "おへそのすぐ上を押すと痛みがあり、抵抗を感じる（大塚の臍痛点）"
   ],
   [
     "荊芥連翹湯",
@@ -886,7 +924,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "24",
     "2",
     "otsuka",
-    "大塚の臍痛点"
+    "おへそのすぐ上を押すと痛みがあり、抵抗を感じる（大塚の臍痛点）"
   ],
   [
     "桂枝茯苓丸",
@@ -1071,7 +1109,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       epigastric: { splash: '振水音', full: '膨満感・痞塞感', epiResistance: '抵抗・圧痛', epiTension: '緊張', epiDiscomfort: '不快感' },
       rightRib: { rib: '抵抗・圧痛' },
       leftRib: { rib: '抵抗・圧痛' },
-      navel: { otsuka: '大塚の臍痛点', pulseUp: '腹部大動脈拍動（臍上）', pulseMid: '腹部大動脈拍動（臍周囲）', pulseDown: '腹部大動脈拍動（臍下）', gas: '鼓腸', motion: '腸管蠕動亢進' },
+      navel: { otsuka: 'おへそのすぐ上を押すと痛みがあり、抵抗を感じる（大塚の臍痛点）', pulseUp: '腹部大動脈拍動（臍上）', pulseMid: '腹部大動脈拍動（臍周囲）', pulseDown: '腹部大動脈拍動（臍下）', gas: '鼓腸', motion: '腸管蠕動亢進' },
       lower: { lowerResistance: '抵抗・圧痛', lowerSoft: '腹壁緊張低下', numb: '知覚鈍麻', mass: '腫瘤' },
       leftLower: { lowerResistance: '抵抗・圧痛', shofuku: '小腹急結（索条状抵抗と著明な圧痛）' },
       wall: { rectus: '腹直筋緊張', soft: '腹部が軟弱', thin: '薄い腹壁の突っ張り（ベニア板様）', distended: '膨満・充実' }
@@ -1351,15 +1389,41 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       steps.push([1, '体力'], [2, '冷え・ほてり'], [3, '性状']);
       if (proMode.checked) steps.push([8, '追加問診'], [7, '脈診'], [5, '腹診']);
       steps.push([4, '方剤']);
-      document.querySelector('#stepnav').replaceChildren(...steps.map(([id, label], index) => {
+      const stepNav = document.querySelector('#stepnav');
+      const currentStep = steps.findIndex(([id]) => id === n);
+      function addReturnButton(parent, id, label) {
+        const button = appendText(parent, 'button', label);
+        button.type = 'button';
+        button.onclick = () => showStep(id);
+      }
+      stepNav.replaceChildren(...steps.map(([id, label], index) => {
         const item = document.createElement('span');
-        item.textContent = (index + 1) + '. ' + label;
+        const title = (index + 1) + '. ' + label;
+        if (index < currentStep) addReturnButton(item, id, title);
+        else item.textContent = title;
         if (id === n) {
           item.className = 'current';
           item.setAttribute('aria-current', 'step');
         }
         return item;
       }));
+      const mobileProgress = appendText(stepNav, 'div', '');
+      mobileProgress.className = 'mobile-progress';
+      const caption = appendText(mobileProgress, 'p', '');
+      appendText(caption, 'strong', steps[currentStep][1]);
+      appendText(caption, 'small', (currentStep + 1) + ' / ' + steps.length);
+      const meter = appendText(mobileProgress, 'progress', '');
+      meter.max = steps.length;
+      meter.value = currentStep + 1;
+      meter.setAttribute('aria-label', '問診の進行状況');
+      if (currentStep > 0) {
+        const history = appendText(mobileProgress, 'details', '');
+        appendText(history, 'summary', '前の項目に戻る');
+        const list = appendText(history, 'ul', '');
+        steps.slice(0, currentStep).forEach(([id, label], index) => {
+          addReturnButton(appendText(list, 'li', ''), id, (index + 1) + '. ' + label);
+        });
+      }
       if (chosen) {
         const heading = n === 0 ? document.querySelector('#sympage h2')
           : n === 9 ? document.querySelector('#hearing-title')
