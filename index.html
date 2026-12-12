@@ -65,6 +65,9 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     #professional-candidates { list-style:none; padding:0; margin:16px auto; max-width:520px; }
     #professional-candidates li { padding:10px; border-bottom:1px solid #dbe5dc; color:#245b49; }
     #professional-candidates small { display:block; color:#52665b; }
+    #professional-candidates .first-candidate { border:1px solid #a9cbb7; border-radius:12px; background:#eef7f0; }
+    #candidate-status { max-width:520px; margin:12px auto; }
+    #hearing-options { margin-bottom:12px; }
     #abdomen-result { margin-top:20px; padding-top:16px; border-top:1px solid #ccd9d0; text-align:left; }
     #abdomen-matches small { display:block; }
     #abdomen-matches li { margin-bottom:10px; }
@@ -132,13 +135,19 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       <p class="note">結果画面に、性状に対応する方剤と回答ごとの方剤例を表示します。</p>
       <div id="questions"></div>
       <div id="support-page" hidden>
-        <h2 id="support-title">追加の問診所見</h2>
+        <h2 id="support-title">問診（追加所見）</h2>
         <p>確認できた所見を選んでください。複数選択できます。</p>
         <div id="support-options"></div>
         <button id="finish-support" type="button">切診へ</button>
       </div>
     </form>
 
+    <section class="panel" id="hearing-page" aria-labelledby="hearing-title" hidden>
+      <h2 id="hearing-title">聞診（音・におい）</h2>
+      <p>実際に聞いた音や、確認したにおいを選んでください。未入力でも進めます。</p>
+      <div id="hearing-options" class="choices" role="group" aria-label="聞診所見"></div>
+      <button type="button" id="finish-hearing">問診へ</button>
+    </section>
 
 <section class="panel" id="pulse-page" aria-labelledby="pulse-title" hidden>
   <h2 id="pulse-title">切診（脈診）</h2>
@@ -146,17 +155,17 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
   <div id="pulse-options"></div>
   <div class="pulse-actions">
     <p id="pulse-count" role="status">未選択</p>
-    <button id="finish-pulse" type="button">舌診へ</button>
+    <button id="finish-pulse" type="button">腹診へ</button>
   </div>
 </section>
     <section class="panel" id="tongue" aria-labelledby="tongue-title" hidden>
-      <h2 id="tongue-title">舌診</h2>
-      <p>当てはまる所見を選んでください。複数選択でき、未入力のままでも腹診へ進めます。</p>
+      <h2 id="tongue-title">望診（舌診）</h2>
+      <p>当てはまる所見を選んでください。複数選択でき、未入力のままでも聞診へ進めます。</p>
       <div class="choices" id="tongue-options" role="group" aria-label="舌診所見"></div>
-      <button type="button" id="finish-tongue">腹診へ</button>
+      <button type="button" id="finish-tongue">聞診へ</button>
     </section>
     <section class="panel" id="abdomen" aria-labelledby="abdomen-title" hidden>
-      <h2 id="abdomen-title">腹診</h2>
+      <h2 id="abdomen-title">切診（腹診）</h2>
       <p>部位をタップし、当てはまる所見をすべてチェックしてください。別の部位に切り替えても選択は保持されます。</p>
       <p class="note">正面図。右・左は患者側です。</p>
       <div class="abdomen-map">
@@ -181,6 +190,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     <section class="panel" aria-labelledby="result-title">
       <h2 id="result-title">5. 性状に対応する方剤</h2>
       <ul id="professional-candidates" aria-label="候補の方剤" hidden></ul>
+      <p id="candidate-status" class="note" role="status" hidden></p>
       <p id="result" role="status" aria-atomic="true">主訴と所見を選んでください。</p>
       <button id="restart" type="button">最初に戻る</button>
 
@@ -468,6 +478,103 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       ]]
     ];
 
+    // 学習用資料から抽出した、主訴別の方剤と判別所見。
+    const caseFindings = [
+      [2, "釣藤散", ["頭痛", "目の充血", "肩こり", "高血圧傾向"]],
+      [2, "抑肝散加陳皮半夏", ["ふらつき", "イライラ", "不眠", "胃腸虚弱"]],
+      [2, "半夏白朮天麻湯", ["回転性めまい", "吐き気", "食欲不振", "胃腸虚弱"]],
+      [2, "苓桂朮甘湯", ["立ちくらみ", "動悸", "身体の重だるさ", "振水音"]],
+      [2, "加味帰脾湯", ["ふらつき", "精神不安", "不眠", "疲れやすい"]],
+      [2, "十全大補湯", ["病後の体力低下", "疲労倦怠感", "食欲不振"]],
+      [2, "六味地黄丸", ["足腰のだるさ", "手足のほてり", "寝汗", "頻尿"]],
+      [2, "八味地黄丸", ["足腰の冷えやだるさ", "腰痛", "頻尿"]],
+      [4, "桂枝湯", ["かぜの初期", "発汗あり", "悪寒・悪風", "虚弱体質"]],
+      [4, "葛根湯", ["かぜの初期", "発汗なし", "悪寒・悪風", "首や背中のこわばり"]],
+      [4, "麻黄湯", ["かぜの初期", "発汗なし", "悪寒・悪風", "発熱", "強い関節痛"]],
+      [4, "荊芥連翹湯", ["咽の腫れや痛み", "鼻づまり", "黄色く粘る鼻水"]],
+      [4, "銀翹解毒散", ["咽の腫れや痛み", "咳", "口渇", "鼻症状が目立たない"]],
+      [4, "藿香正気散", ["夏の発症", "悪寒・悪風", "発熱", "吐き気", "下痢", "体が重だるい"]],
+      [4, "参蘇飲", ["発症前から疲れやすい", "胃腸虚弱", "食欲不振", "淡白舌"]],
+      [5, "柴胡桂枝湯", ["かぜ中期〜後期", "寒熱往来", "食欲不振", "胸脇苦満"]],
+      [5, "麦門冬湯", ["空咳", "痰が切れにくい"]],
+      [6, "小青竜湯", ["透明な鼻水", "水様の痰", "くしゃみ", "冷気で悪化"]],
+      [6, "葛根湯加川芎辛夷", ["鼻づまり", "透明で粘る鼻水", "首や背中のこわばり"]],
+      [6, "辛夷清肺湯", ["鼻づまり", "黄色く粘る鼻水", "後鼻漏"]],
+      [6, "荊芥連翹湯", ["黄色く粘る鼻水", "咽の腫れや痛み", "目の充血"]],
+      [6, "補中益気湯", ["風邪をひきやすい", "疲れやすい", "自汗", "淡白舌", "歯痕舌"]],
+      [6, "六君子湯", ["胃腸虚弱", "食欲不振", "軟便・下痢"]],
+      [6, "小建中湯", ["虚弱体質", "腹部の冷え", "冷えによる腹痛"]],
+      [6, "八味地黄丸", ["足腰の冷えやだるさ", "頻尿", "夜間頻尿"]],
+      [13, "安中散", ["冷えによる胃痛", "温めると楽", "呑酸", "唾液が多い"]],
+      [13, "黄連解毒湯", ["胃痛", "胸やけ", "口内炎", "口渇", "口臭", "紅舌"]],
+      [13, "半夏瀉心湯", ["みぞおちのつかえ", "胸やけ", "口内炎", "軟便・下痢", "腸鳴"]],
+      [13, "平胃散", ["食べ過ぎ", "胃もたれ", "胃の張り", "吐き気"]],
+      [13, "化食養脾湯", ["胃腸虚弱", "消化不良", "食欲不振", "吐き気"]],
+      [13, "六君子湯", ["胃腸虚弱", "食欲不振", "食後の張り", "軟便・下痢"]],
+      [13, "補中益気湯", ["疲れやすい", "食欲不振", "胃下垂"]],
+      [13, "小建中湯", ["虚弱体質", "冷えによる腹痛", "温めると楽"]],
+      [13, "加味逍遙散", ["みぞおちの張る痛み", "ため息", "腹部の張り", "便秘と下痢を繰り返す"]],
+      [14, "大黄甘草湯", ["硬く量の多い便", "口渇", "口臭", "顔面紅潮"]],
+      [14, "麻子仁丸", ["コロコロ便", "便の乾燥"]],
+      [14, "潤腸湯", ["コロコロ便", "皮膚の乾燥", "顔色が白い"]],
+      [14, "大柴胡湯", ["便秘", "腹部の張り", "ガスが多い", "胸脇苦満"]],
+      [14, "加味逍遙散", ["腹部の張り", "精神不安", "便秘と下痢を繰り返す"]],
+      [14, "補中益気湯", ["いきんでも少量", "排便で疲れる", "脱肛"]],
+      [14, "六君子湯", ["胃腸虚弱", "食欲不振", "軟便でも出しにくい"]],
+      [14, "小建中湯", ["虚弱体質", "便が出にくい", "冷えによる腹痛"]],
+      [14, "桂枝加芍薬湯", ["しぶり腹", "腹部の張り", "腹痛"]],
+      [19, "清上防風湯", ["顔面や頭部のニキビ", "皮膚の赤み", "熱感"]],
+      [19, "荊芥連翹湯", ["皮膚の赤み", "咽の腫れや痛み", "鼻の炎症を繰り返す"]],
+      [19, "桂枝茯苓丸", ["月経周期で悪化する皮膚症状", "ニキビ痕", "色素沈着"]],
+      [20, "消風散", ["強いかゆみ", "熱感", "分泌物が多い"]],
+      [21, "荊芥連翹湯", ["皮膚の赤み", "咽の腫れや痛み", "鼻の炎症を繰り返す"]],
+      [21, "竜胆瀉肝湯", ["陰部のかゆみや腫れ", "滲出", "水疱"]],
+      [21, "消風散", ["強いかゆみ", "皮膚の赤み", "滲出"]],
+      [21, "黄連解毒湯", ["皮膚の赤み", "強い熱感", "腫れ", "のぼせ"]],
+      [21, "温清飲", ["皮膚の乾燥", "皮膚の赤み", "皮膚の色ツヤが悪い"]],
+      [22, "当帰飲子", ["皮膚の乾燥", "強いかゆみ", "熱感が目立たない"]],
+      [22, "温清飲", ["皮膚の乾燥", "皮膚の赤み", "皮膚の色ツヤが悪い"]],
+      [24, "防已黄耆湯", ["汗をかきやすい", "むくみ", "疲れやすい"]],
+      [24, "六君子湯", ["胃腸虚弱", "食欲不振", "軟便・下痢", "疲れやすい"]],
+      [24, "当帰芍薬散", ["むくみ", "手足の冷え", "顔色が白い", "月経異常"]],
+      [24, "加味逍遙散", ["のぼせ", "精神不安", "イライラ", "食欲にムラがある"]],
+      [24, "大柴胡湯", ["便秘", "胸脇苦満", "高血圧傾向"]],
+      [24, "桂枝茯苓丸", ["下腹部痛", "冷えのぼせ", "月経異常"]],
+      [24, "桃核承気湯", ["下腹部の抵抗・圧痛", "月経痛", "便秘", "高血圧傾向"]],
+      [24, "防風通聖散", ["腹部に皮下脂肪が多い", "便秘", "むくみ"]],
+      [33, "柴胡加竜骨牡蛎湯", ["精神不安", "驚きやすい", "動悸", "不眠", "胸脇苦満"]],
+      [35, "柴胡加竜骨牡蛎湯", ["目がさえる", "精神不安", "驚きやすい", "動悸", "胸脇苦満", "便秘"]],
+      [35, "竜胆瀉肝湯", ["目がさえる", "イライラ", "頭痛", "目の充血", "口苦", "尿が黄色く少ない"]],
+      [35, "黄連解毒湯", ["目がさえる", "イライラ", "落ち着かない", "顔面紅潮", "紅舌", "黄苔舌"]],
+      [35, "酸棗仁湯", ["心身の疲れ", "眠いが眠れない", "夢が多い", "めまい"]],
+      [35, "加味帰脾湯", ["夢が多い", "顔色が白い", "食欲不振", "軟便・下痢", "動悸"]],
+      [35, "六味地黄丸", ["中途覚醒", "手足のほてり", "寝汗", "耳鳴り"]],
+      [35, "清心蓮子飲", ["中途覚醒", "動悸", "めまい", "頻尿", "残尿感"]],
+      [36, "十全大補湯", ["病後の体力低下", "疲労倦怠感", "手足の冷え", "食欲不振"]],
+      [36, "当帰芍薬散", ["手足の冷え", "経血の色が薄い", "めまい", "むくみ"]],
+      [36, "桂枝茯苓丸", ["経血に血塊", "下腹部痛", "冷えのぼせ"]],
+      [36, "加味逍遙散", ["月経前の不調", "イライラ", "精神不安", "のぼせ"]],
+      [36, "八味地黄丸", ["足腰の冷えやだるさ", "頻尿", "経血量が少ない"]],
+      [36, "六味地黄丸", ["手足のほてり", "寝汗", "経血量が少ない", "頻尿"]],
+    ];
+
+    for (const [number, name, signs] of caseFindings) {
+      if (number === 6) {
+        const {questions, rules} = existingTopics.rhinitis;
+        if (rules.some(rule => rule.name === name)) continue;
+        const phase = "鼻症状が落ち着いている時期";
+        const finding = signs.join("・");
+        if (!questions[0].options.includes(phase)) questions[0].options.push(phase);
+        questions[1].options.push(finding);
+        rules.push({when: {mucus: phase, finding}, name});
+        continue;
+      }
+
+      const examples = chapterExamples.find(([id]) => id === number)[3];
+      const existing = examples.find(example => example[1] === name);
+      if (!existing) examples.push([signs.join("・"), name]);
+    }
+
     const chapters = [
       [1, "頭痛", existingTopics.headache],
       [6, "鼻炎", existingTopics.rhinitis],
@@ -492,6 +599,13 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
 
     chapters.sort(([left], [right]) => left - right);
     const topics = new Map(chapters.map(([number, , topic]) => [String(number), topic]));
+
+    const caseFindingsByTopic = new Map();
+    for (const [number, name, signs] of caseFindings) {
+      const topic = topics.get(String(number));
+      if (!caseFindingsByTopic.has(topic)) caseFindingsByTopic.set(topic, new Map());
+      caseFindingsByTopic.get(topic).set(name, signs);
+    }
 
     const topicSelect = document.querySelector("#topic");
     const form = document.querySelector("#questionnaire");
@@ -564,7 +678,12 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
           .filter(question => Object.hasOwn(rule.when, question.id))
           .map(question => question.label + "：" + rule.when[question.id])
           .join(" ／ ");
+        const findings = caseFindingsByTopic.get(topic)?.get(rule.name);
+        const findingsText = findings?.join("・");
         item.append(name, document.createElement("br"), description);
+        if (findingsText && !description.includes(findingsText)) {
+          appendText(item, "small", "判別所見：" + findingsText);
+        }
         if (common.length) {
           const annotation = document.createElement("small");
           annotation.textContent = "回答との共通点 " + common.map(([, label]) => label).join("・");
@@ -622,23 +741,9 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       const thermalMarkers = getThermalMarkers(answers.get("thermal"));
 
       result.textContent = formulaNames(matches) || "選んだ性状の組み合わせに該当する方剤例なし";
-      const candidates = document.querySelector('#professional-candidates');
-      candidates.hidden = !proMode.checked;
-      candidates.replaceChildren();
-      if (proMode.checked) {
-        const exactNames = new Set(matches.map(rule => rule.name));
-        const names = new Set([...exactNames, ...topic.rules.map(rule => rule.name)]);
-        result.textContent = names.size ? '' : '選んだ症状に対応する候補なし';
-        for (const name of names) {
-          const item = document.createElement('li');
-          const heading = document.createElement('strong');
-          heading.textContent = name;
-          const detail = document.createElement('small');
-          detail.textContent = exactNames.has(name) ? '選んだ性状に一致' : '同じ症状の比較候補';
-          item.append(heading, detail);
-          candidates.append(item);
-        }
-      }
+      if (proMode.checked) renderProfessionalCandidates(topic, answers);
+      document.querySelector('#professional-candidates').hidden = !proMode.checked;
+      document.querySelector('#candidate-status').hidden = !proMode.checked;
       renderAnswerSummary(topic, answers, fatigueMarkers, thermalMarkers);
       renderComparison(topic, [...fatigueMarkers, ...thermalMarkers]);
       const symptomFormulas = new Set(topic.rules.map(rule => rule.name));
@@ -658,7 +763,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-pressed',String(chosen && topicSelect.value===String(number)));
         if(pictureMap[number]!==undefined){const img=document.createElement('img');img.src=pictures[pictureMap[number]];img.alt='';b.append(img);}
         const label=document.createElement('span');label.textContent=title;b.append(label);
-        b.onclick=()=>{if(!chosen || topicSelect.value!==String(number)){resetAnswers();topicSelect.value=String(number);renderQuestions();} chosen=true;renderTiles();showStep(1);};grid.append(b);
+        b.onclick=()=>{if(!chosen || topicSelect.value!==String(number)){resetAnswers();topicSelect.value=String(number);renderQuestions();} chosen=true;renderTiles();showStep(proMode.checked ? 6 : 1);};grid.append(b);
       }
     }
     document.querySelector('#symsearch').addEventListener('input',renderTiles);
@@ -1168,7 +1273,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       }
     }
 
-    document.querySelector('#finish-tongue').onclick = () => showStep(5);
+    document.querySelector('#finish-tongue').onclick = () => showStep(9);
 
     function renderAbdomenResult(symptomFormulas) {
       abdomenResult.hidden = !proMode.checked;
@@ -1225,7 +1330,8 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       form.hidden=(n<1||n>3) && n!==8;
       supportPage.hidden = n !== 8;
       pulsePage.hidden = n !== 7;
-      if (n === 8) renderSupportOptions();
+      hearingPage.hidden = n !== 9;
+      if (n === 8 || n === 9) renderExtraFindings();
       if (n !== 4) modelRequest?.abort();
       fields.forEach((f,i)=>f.hidden=n!==i+1);
       questions.hidden = n !== 3;
@@ -1236,12 +1342,14 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       tonguePage.hidden = n !== 6;
       document.querySelector('#pro-switch').hidden = n !== 0;
       document.querySelector('#result-title').textContent = proMode.checked
-        ? '8. 候補の方剤'
+        ? '候補の方剤'
         : '5. 性状に対応する方剤';
       prev.hidden = n === 0;
       if (n === 4) renderResult();
-      const steps = [[0, '症状'], [1, '体力'], [2, '冷え・ほてり'], [3, '性状']];
-      if (proMode.checked) steps.push([8, '追加所見'], [7, '切診'], [6, '舌診'], [5, '腹診']);
+      const steps = [[0, '症状']];
+      if (proMode.checked) steps.push([6, '望診'], [9, '聞診']);
+      steps.push([1, '体力'], [2, '冷え・ほてり'], [3, '性状']);
+      if (proMode.checked) steps.push([8, '追加問診'], [7, '脈診'], [5, '腹診']);
       steps.push([4, '方剤']);
       document.querySelector('#stepnav').replaceChildren(...steps.map(([id, label], index) => {
         const item = document.createElement('span');
@@ -1254,6 +1362,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       }));
       if (chosen) {
         const heading = n === 0 ? document.querySelector('#sympage h2')
+          : n === 9 ? document.querySelector('#hearing-title')
           : n === 8 ? document.querySelector('#support-title')
           : n === 7 ? document.querySelector('#pulse-title')
           : n === 6 ? document.querySelector('#tongue-title')
@@ -1287,6 +1396,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     function resetAnswers() {
       form.reset();
       supportOptions.replaceChildren();
+      hearingOptions.replaceChildren();
       for (const name of selectedPulses) pulseButtons.get(name).setAttribute('aria-pressed', 'false');
       selectedPulses.clear();
       updatePulseSelection();
@@ -1312,9 +1422,13 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       if (step === 4 && proMode.checked) {
         showStep(5);
       } else if (step === 5) {
+        showStep(7);
+      } else if (step === 9) {
         showStep(6);
       } else if (step === 6) {
-        showStep(7);
+        showStep(0);
+      } else if (step === 1 && proMode.checked) {
+        showStep(9);
       } else if (step === 7) {
         showStep(8);
       } else if (step === 4 || step === 8) {
@@ -1971,6 +2085,16 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "暑さのあとに悪化,汗をかきやすい,口渇,食欲不振"
   ]
 ]);
+    const hearingPage = document.querySelector('#hearing-page');
+    const hearingOptions = document.querySelector('#hearing-options');
+    const hearingTerms = new Set(['空咳', '口臭', 'ため息', '腸鳴']);
+    const abdominalTerms = {
+      rib:'胸脇苦満', splash:'振水音', full:'みぞおちのつかえ',
+      epiResistance:'みぞおちの抵抗・圧痛', lowerResistance:'下腹部の抵抗・圧痛', shofuku:'小腹急結'
+    };
+    for (const region of Object.values(regions)) {
+      for (const [id, name] of Object.entries(region)) abdominalTerms[id] ??= name;
+    }
     const supportPage = document.querySelector('#support-page');
     const supportOptions = document.querySelector('#support-options');
     const pulsePage = document.querySelector('#pulse-page');
@@ -2198,21 +2322,26 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     let modelPayload;
     const localServer = location.protocol === 'http:' &&
       ['localhost', '127.0.0.1'].includes(location.hostname);
-    if (localServer) {
-      fetch('/api/ai/status', {cache:'no-store'}).then(response => response.json()).then(({enabled}) => {
+    if (localServer || location.protocol === 'https:') {
+      fetch('/api/ai/status', {cache:'no-store'}).then(response => {
+        if (!response.ok) throw new Error('AI status unavailable');
+        return response.json();
+      }).then(({enabled}) => {
         modelPanel.hidden = !enabled;
         unavailable.hidden = Boolean(enabled);
+        if (!enabled) unavailable.textContent = 'AIを使うには、サーバーでOpenAI APIキーを設定してください。';
       }).catch(() => {});
     }
 
     document.querySelector('#finish-support').onclick = () => showStep(7);
-    document.querySelector('#finish-pulse').onclick = () => showStep(6);
+    document.querySelector('#finish-pulse').onclick = () => showStep(5);
+    document.querySelector('#finish-hearing').onclick = () => showStep(1);
 
     function activePatterns() {
       return patternData.filter(([group]) => group === topicGroups[topicSelect.value]);
     }
 
-    function renderSupportOptions() {
+    function renderExtraFindings() {
       if (supportOptions.childElementCount) return;
       const terms = new Set();
       for (const [, , signs, formulas] of activePatterns()) {
@@ -2221,18 +2350,155 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
           formulaData.get(name)?.split(',').forEach(sign => terms.add(sign));
         }
       }
+      const topic = topics.get(topicSelect.value);
+      for (const {name} of topic.rules) {
+        cluesForTopic(topic, name).forEach(sign => terms.add(sign));
+      }
+      const physicalTerms = new Set([
+        ...tongueFindings.map(([, name]) => name),
+        ...pulseButtons.keys(),
+        ...Object.values(abdominalTerms)
+      ]);
       for (const term of terms) {
-        if (/(舌$|脈$|胸脇苦満|振水音|抵抗・圧痛|小腹急結)/.test(term)) continue;
+        if (physicalTerms.has(term)) continue;
+        const panel = hearingTerms.has(term) ? hearingOptions : supportOptions;
         const label = document.createElement('label');
         const input = document.createElement('input');
         input.type = 'checkbox';
         input.value = term;
         label.append(input, ' ' + term);
-        supportOptions.append(label);
+        panel.append(label);
+      }
+      if (!hearingOptions.childElementCount) {
+        appendText(hearingOptions, 'p', 'この主訴に登録された聞診所見はありません。');
       }
       if (!supportOptions.childElementCount) {
-        supportOptions.textContent = 'この主訴では、次の画面で脈診・舌診・腹診を入力できます。';
+        appendText(supportOptions, 'p', 'この主訴に登録された追加の問診所見はありません。');
       }
+    }
+
+    function selectedChecklist() {
+      return [...hearingOptions.querySelectorAll('input:checked'), ...supportOptions.querySelectorAll('input:checked')]
+        .map(input => input.value);
+    }
+
+    function selectedPhysicalFindings() {
+      const tongue = tongueFindings.filter(([id]) => tongueInputs.get(id).checked).map(([, name]) => name);
+      const abdominalIds = new Set([...findings.values()].flatMap(ids => [...ids]));
+      return [...tongue, ...selectedPulses, ...[...abdominalIds].map(id => abdominalTerms[id])];
+    }
+
+    function sweatingConflict(confirmed) {
+      return confirmed.has('発汗なし') && (confirmed.has('発汗あり') || confirmed.has('自汗'));
+    }
+
+    const unspecifiedAnswers = new Set(['未確認', 'その他']);
+
+    function cluesForTopic(topic, name) {
+      const general = formulaData.get(name)?.split(',') ?? [];
+      const local = caseFindingsByTopic.get(topic)?.get(name) ?? [];
+      return [...new Set([...general, ...local])];
+    }
+
+    function formulaEvidence(topic, answers) {
+      const byName = new Map();
+      const confirmed = new Set([...selectedChecklist(), ...selectedPhysicalFindings()]);
+      for (const rule of topic.rules) {
+        if (!byName.has(rule.name)) byName.set(rule.name, new Set(cluesForTopic(topic, rule.name)));
+        const clues = byName.get(rule.name);
+        // Reuse explicitly registered answers; an unanswered question contributes no evidence.
+        for (const answer of Object.values(rule.when)) {
+          if (!unspecifiedAnswers.has(answer)) clues.add(answer);
+        }
+      }
+      for (const {id} of topic.questions) {
+        const answer = answers.get(id);
+        if (answer && !unspecifiedAnswers.has(answer)) confirmed.add(answer);
+      }
+      if (answers.get('constitution') === '疲れやすく、休みたくなる') confirmed.add('疲れやすい');
+
+      for (const [, sign, , names] of tongueFindings) {
+        for (const name of names) byName.get(name)?.add(sign);
+      }
+      for (const [name, , , ids] of abdomenReferences) {
+        for (const id of ids.split(',').filter(Boolean)) {
+          if (abdominalTerms[id]) byName.get(name)?.add(abdominalTerms[id]);
+        }
+      }
+      return {byName, confirmed};
+    }
+
+    function contradictsSweating(clues, confirmed) {
+      const dry = clues.has('発汗なし');
+      const sweating = clues.has('発汗あり') || clues.has('自汗');
+      return (dry && !sweating && (confirmed.has('発汗あり') || confirmed.has('自汗'))) ||
+        (sweating && !dry && confirmed.has('発汗なし'));
+    }
+
+    function rankFormulas(byName, confirmed) {
+      const counts = new Map();
+      for (const clues of byName.values()) {
+        for (const clue of clues) counts.set(clue, (counts.get(clue) ?? 0) + 1);
+      }
+      const ranked = [...byName].map(([name, clues]) => {
+        const matches = [...clues].filter(clue => confirmed.has(clue));
+        // A clue exclusive to one candidate counts twice as much as a clue shared by some candidates.
+        const distinguishing = matches.filter(clue => counts.get(clue) === 1 || counts.get(clue) < byName.size);
+        const score = distinguishing.reduce((sum, clue) => sum + (counts.get(clue) === 1 ? 2 : 1), 0);
+        return {name, clues, matches, distinguishing, score, conflicting:contradictsSweating(clues, confirmed)};
+      }).sort((a, b) => Number(a.conflicting) - Number(b.conflicting) || b.score - a.score);
+      const comparable = ranked.filter(entry => !entry.conflicting);
+      const [leader, runnerUp] = comparable;
+      const first = leader?.score >= 2 && leader.score - (runnerUp?.score ?? 0) >= 2 ? leader : null;
+      const contenders = first ? comparable.slice(0, 2) : comparable.filter(entry => leader.score - entry.score < 2);
+      const resolved = new Set(confirmed);
+      if (confirmed.has('発汗なし') || confirmed.has('発汗あり') || confirmed.has('自汗')) {
+        ['発汗なし', '発汗あり', '自汗'].forEach(sign => resolved.add(sign));
+      }
+      const unknown = new Map();
+      for (const {clues} of contenders) {
+        for (const clue of clues) {
+          if (!resolved.has(clue)) unknown.set(clue, (unknown.get(clue) ?? 0) + 1);
+        }
+      }
+      const next = [...unknown]
+        .filter(([, count]) => contenders.length === 1 || count < contenders.length)
+        .sort(([, a], [, b]) => Math.abs(contenders.length - 2 * a) - Math.abs(contenders.length - 2 * b))[0]?.[0];
+      const second = first && runnerUp?.score > 0 &&
+        runnerUp.score > (comparable[2]?.score ?? 0) ? runnerUp : null;
+      return {ranked, first, second, next};
+    }
+
+    function renderProfessionalCandidates(topic, answers) {
+      const list = document.querySelector('#professional-candidates');
+      const status = document.querySelector('#candidate-status');
+      list.replaceChildren();
+      status.textContent = '';
+      const {byName, confirmed} = formulaEvidence(topic, answers);
+      result.textContent = byName.size ? '' : '選んだ症状に対応する候補なし';
+      if (!byName.size) return;
+      const conflict = sweatingConflict(confirmed);
+      if (conflict) ['発汗なし', '発汗あり', '自汗'].forEach(sign => confirmed.delete(sign));
+      const {ranked, first, second, next} = rankFormulas(byName, confirmed);
+
+      for (const entry of ranked) {
+        const item = appendText(list, 'li', '');
+        if (entry === first && !conflict) {
+          item.className = 'first-candidate';
+          appendText(item, 'strong', '第一候補（所見の一致）｜' + entry.name);
+          appendText(item, 'small', '決め手：' + entry.distinguishing.join('、'));
+        } else {
+          const label = entry === second && !conflict ? '次点候補｜' : '';
+          appendText(item, 'strong', label + entry.name);
+          const detail = entry.conflicting ? '入力した発汗の所見と不一致'
+            : entry.matches.length ? '一致：' + entry.matches.join('、') : '判別所見は未確認';
+          appendText(item, 'small', detail);
+        }
+      }
+
+      const message = conflict ? '第一候補を保留します。発汗の有無を確認してください。'
+        : first ? '' : '第一候補を絞れません。';
+      status.textContent = [message, !conflict && next ? '次に確認したい所見：' + next : ''].filter(Boolean).join(' ');
     }
 
     function appendText(parent, tag, value) {
@@ -2251,31 +2517,18 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       const pulse = [...selectedPulses];
       const tongue = tongueFindings.filter(([id]) => tongueInputs.get(id).checked).map(([, name]) => name);
       const abdomen = selectedAbdomenLabels();
-      const extra = [...supportOptions.querySelectorAll('input:checked')].map(input => input.value);
+      const extra = selectedChecklist();
       const report = document.querySelector('#integrated-findings');
       report.replaceChildren();
       appendText(report, 'p', '病脈：' + (pulse.join('、') || '未入力'));
 
-      const confirmed = new Set([...extra, ...pulse, ...tongue]);
-      const abdominalIds = new Set([...findings.values()].flatMap(ids => [...ids]));
-      const abdominalTerms = {
-        rib:'胸脇苦満', splash:'振水音', full:'みぞおちのつかえ',
-        epiResistance:'みぞおちの抵抗・圧痛', lowerResistance:'下腹部の抵抗・圧痛', shofuku:'小腹急結'
-      };
-      for (const id of abdominalIds) {
-        if (abdominalTerms[id]) confirmed.add(abdominalTerms[id]);
-      }
-
-      const incompatible = new Set();
-      if (confirmed.has('発汗あり') && confirmed.has('発汗なし')) {
-        incompatible.add('発汗あり');
-        incompatible.add('発汗なし');
-      }
+      const confirmed = new Set([...extra, ...selectedPhysicalFindings()]);
+      const incompatible = new Set(sweatingConflict(confirmed) ? ['発汗あり', '発汗なし', '自汗'] : []);
       const matched = signs => signs.filter(sign => confirmed.has(sign) && !incompatible.has(sign));
       const ranked = activePatterns().map(([, name, signs, formulas], id) => {
         const terms = signs.split(',');
         const options = formulas.split(',').map(formula => {
-          const clues = formulaData.get(formula)?.split(',') ?? [];
+          const clues = cluesForTopic(topic, formula);
           return {name:formula, matches:matched(clues), questions:clues.filter(clue => !confirmed.has(clue) || incompatible.has(clue))};
         }).sort((a,b) => b.matches.length - a.matches.length);
         return {id, name, matches:matched(terms), questions:terms.filter(term => !confirmed.has(term) || incompatible.has(term)), options};
