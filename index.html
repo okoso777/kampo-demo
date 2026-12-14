@@ -104,6 +104,11 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     #professional-candidates li { padding:10px; border-bottom:1px solid #dbe5dc; color:#245b49; }
     #professional-candidates small { display:block; color:#52665b; }
     #professional-candidates .first-candidate { border:1px solid #a9cbb7; border-radius:12px; background:#eef7f0; }
+    #followup {max-width:520px;margin:12px auto;padding:14px;border:1px solid #8dbab3;background:#f2faf8;border-radius:14px;color:#174940;overflow-wrap:anywhere}
+    #followup button {width:auto;margin:4px 0;min-height:44px;padding:8px;font-size:15px;border-radius:10px;background:#14685e;color:white}
+    #followup .choices {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    #followup .undo {background:white;color:#185d54;border:1px solid #87afa8}
+    #followup p {margin:5px 0;font-size:14px}
     #candidate-status { max-width:520px; margin:12px auto; }
     #hearing-options { margin-bottom:12px; }
     #abdomen-result { margin-top:20px; padding-top:16px; border-top:1px solid #ccd9d0; text-align:left; }
@@ -140,7 +145,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
 </head>
 <body>
   <main>
-    <header><h1>🌿 漢方ナビ</h1><p>あなたの体質と症状に寄り添う</p></header>
+    <header><h1>🌿 漢方ナビ</h1><small>追加質問対応版 12.14</small><p>あなたの体質と症状に寄り添う</p></header>
 
     <label class="pro-switch" id="pro-switch">
       <span>プロフェッショナルモード <small id="pro-state" aria-hidden="true">オフ</small></span>
@@ -232,8 +237,9 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     </section>
     <section class="panel" aria-labelledby="result-title">
       <h2 id="result-title">5. 性状に対応する方剤</h2>
-      <ul id="professional-candidates" aria-label="候補の方剤" hidden></ul>
       <p id="candidate-status" class="note" role="status" hidden></p>
+      <div id="followup" hidden></div>
+      <ul id="professional-candidates" aria-label="候補の方剤" hidden></ul>
       <p id="result" role="status" aria-atomic="true">主訴と所見を選んでください。</p>
       <button id="restart" type="button">最初に戻る</button>
 
@@ -778,7 +784,10 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     topicSelect.addEventListener("change", renderQuestions);
     form.addEventListener("submit", event => event.preventDefault());
 
+    const followups = new Map();
     function renderResult() {
+      followups.clear();
+      document.querySelector('#followup').hidden=true;
       const topic = topics.get(topicSelect.value);
       const answers = new FormData(form);
       const matches = topic.rules.filter(rule =>
@@ -4781,6 +4790,12 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       }
       if (answers.get('constitution') === '疲れやすく、休みたくなる') confirmed.add('疲れやすい');
 
+      for(const [sign,value] of followups) {
+        if(sign==='発汗あり'){
+          ['自汗','発汗あり','発汗なし'].forEach(k=>confirmed.delete(k));
+          if(value!=='不明') confirmed.add(value==='あり'?'発汗あり':'発汗なし');
+        } else if(value==='あり') confirmed.add(sign);
+      }
       for (const [, sign, , names] of tongueFindings) {
         for (const name of names) byName.get(name)?.add(sign);
       }
@@ -4824,7 +4839,8 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       const [leader, runnerUp] = comparable;
       const first = leader?.score >= 2 && leader.score - (runnerUp?.score ?? 0) >= 2 ? leader : null;
       const contenders = first ? comparable.slice(0, 2) : comparable.filter(entry => leader.score - entry.score < 2);
-      const resolved = new Set(confirmed);
+      const resolved = new Set([...confirmed,...followups.keys()]);
+      if(followups.has('発汗あり')) ['発汗なし','自汗'].forEach(x=>resolved.add(x));
       if (confirmed.has('発汗なし') || confirmed.has('発汗あり') || confirmed.has('自汗')) {
         ['発汗なし', '発汗あり', '自汗'].forEach(sign => resolved.add(sign));
       }
@@ -4849,7 +4865,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       status.textContent = '';
       const {byName, confirmed} = formulaEvidence(topic, answers);
       result.textContent = byName.size ? '' : '選んだ症状に対応する候補なし';
-      if (!byName.size) return;
+      if (!byName.size) {document.querySelector('#followup').hidden=true;return;}
       const conflict = sweatingConflict(confirmed);
       if (conflict) ['発汗なし', '発汗あり', '自汗'].forEach(sign => confirmed.delete(sign));
       const {ranked, first, second, next} = rankFormulas(byName, confirmed);
@@ -4872,7 +4888,38 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
 
       const message = conflict ? '第一候補を保留します。発汗の有無を確認してください。'
         : first ? '' : '第一候補を絞れません。';
-      status.textContent = [message, !conflict && next ? '次に確認したい所見：' + next : ''].filter(Boolean).join(' ');
+      const box=document.querySelector('#followup');
+      box.replaceChildren();
+      const question=conflict ? '発汗あり' : first ? null : next==='発汗なし' ? '発汗あり' : next;
+      status.textContent=message;
+      box.hidden=!question && !followups.size && !!first;
+      if(box.hidden) return;
+      function refresh(){
+        renderProfessionalCandidates(topic,answers);
+        renderIntegratedResult(topic,answers);
+        status.scrollIntoView({block:'start'});
+      }
+      function action(parent,label,fn){
+        const btn=appendText(parent,'button',label);
+        btn.type='button';
+        btn.onclick=()=>{fn();refresh()};
+        return btn;
+      }
+      if(question){
+        appendText(box,'strong','次に確認したい所見');
+        appendText(box,'h3',question==='発汗あり'?'発症時の発汗':question);
+        const row=appendText(box,'div','');
+        row.className='choices';
+        for(const value of ['あり','なし','不明']){
+          action(row,value,()=>followups.set(question,value));
+        }
+        appendText(box,'p','「あり」は一致に加算。「なし」「不明」は加点せず次へ進みます。発汗の有無は対応する所見に反映します。');
+      }else if(!first) appendText(box,'strong','追加で比較できる所見はありません。候補を併記します。');
+      if(followups.size){
+        appendText(box,'p','確認済み　'+[...followups].map(([k,v])=> (k==='発汗あり'?'発症時の発汗':k)+'（'+v+'）').join(' ／ '));
+        action(box,'ひとつ戻す',()=>followups.delete([...followups.keys()].at(-1))).className='undo';
+        appendText(box,'p','問診に戻って結果を再表示すると追加回答はリセットされます。');
+      }
     }
 
     function appendText(parent, tag, value) {
@@ -4891,7 +4938,8 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       const pulse = [...selectedPulses];
       const tongue = tongueFindings.filter(([id]) => tongueInputs.get(id).checked).map(([, name]) => name);
       const abdomen = selectedAbdomenLabels();
-      const extra = selectedChecklist();
+      const extra = selectedChecklist().filter(k=>!followups.has('発汗あり')||!['自汗','発汗あり','発汗なし'].includes(k));
+      for(const [k,v] of followups) extra.push('追加確認・'+(k==='発汗あり'?'発症時の発汗':k)+'：'+v);
       const report = document.querySelector('#integrated-findings');
       report.replaceChildren();
       const constitution = document.querySelector('#constitution-profile').value;
@@ -4907,7 +4955,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         const profile = profileFor(name);
         return {
           name, matches:matched(clues),
-          questions:clues.filter(clue => !confirmed.has(clue) || incompatible.has(clue)),
+          questions:clues.filter(clue => (!confirmed.has(clue) && !followups.has(clue)) || incompatible.has(clue)),
           reference:profile ? {
             constitution:profile.constitution, partial:profile.partial, pulse:profile.pulse,
             similar:profile.comparisons,
@@ -4920,7 +4968,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         const terms = signs.split(',');
         const options = formulas.split(',').map(makeOption)
           .sort((a,b) => b.matches.length - a.matches.length);
-        return {id, name, matches:matched(terms), questions:terms.filter(term => !confirmed.has(term) || incompatible.has(term)), options};
+        return {id, name, matches:matched(terms), questions:terms.filter(term => (!confirmed.has(term) && !followups.has(term)) || incompatible.has(term)), options};
       }).filter(pattern => pattern.matches.length || pattern.options.some(option => option.matches.length))
         .sort((a,b) => b.matches.length - a.matches.length || b.options[0].matches.length - a.options[0].matches.length);
 
