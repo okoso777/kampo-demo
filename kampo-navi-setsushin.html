@@ -53,6 +53,44 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     .pro-switch input:checked { background:#245b49; }
     .pro-switch input:checked::after { left:32px; }
     #stepnav span { overflow-wrap:anywhere; }
+    #stepnav .mobile-progress { display:none; }
+    #stepnav button {
+      margin:0;
+      padding:4px;
+      color:#245b49;
+      background:transparent;
+      border:0;
+      font:inherit;
+      text-decoration:underline;
+    }
+    #stepnav button:focus-visible, #stepnav summary:focus-visible {
+      outline:2px solid #245b49;
+      outline-offset:2px;
+    }
+    @media (max-width:720px) {
+      #stepnav { display:block; }
+      #stepnav > span { display:none; }
+      #stepnav .mobile-progress { display:block; }
+      #stepnav .mobile-progress p {
+        display:flex;
+        justify-content:space-between;
+        gap:12px;
+        margin:0 0 6px;
+        color:#245b49;
+        font-size:14px;
+      }
+      #stepnav .mobile-progress small { font:inherit; white-space:nowrap; }
+      #stepnav details { margin-top:8px; }
+      #stepnav summary { cursor:pointer; min-height:44px; padding:10px 0; color:#245b49; }
+      #stepnav ul { margin:0 0 8px; padding:0; list-style:none; }
+      #stepnav li button { width:100%; min-height:44px; text-align:left; }
+      #stepnav progress {
+        display:block;
+        width:100%;
+        height:6px;
+        accent-color:#245b49;
+      }
+    }
     .abdomen-map { position:relative; width:min(100%,340px); aspect-ratio:1/1.04; margin:8px auto; }
     .abdomen-map canvas { position:absolute; width:100%; height:100%; }
     .abdomen-map button { position:absolute; width:auto; min-height:44px; margin:0; padding:5px 7px; transform:translate(-50%,-50%); background:#fff; color:#245b49; font-size:.8rem; white-space:nowrap; }
@@ -65,6 +103,14 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     #professional-candidates { list-style:none; padding:0; margin:16px auto; max-width:520px; }
     #professional-candidates li { padding:10px; border-bottom:1px solid #dbe5dc; color:#245b49; }
     #professional-candidates small { display:block; color:#52665b; }
+    #professional-candidates .first-candidate { border:1px solid #a9cbb7; border-radius:12px; background:#eef7f0; }
+    #followup {max-width:520px;margin:12px auto;padding:14px;border:1px solid #8dbab3;background:#f2faf8;border-radius:14px;color:#174940;overflow-wrap:anywhere}
+    #followup button {width:auto;margin:4px 0;min-height:44px;padding:8px;font-size:15px;border-radius:10px;background:#14685e;color:white}
+    #followup .choices {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    #followup .undo {background:white;color:#185d54;border:1px solid #87afa8}
+    #followup p {margin:5px 0;font-size:14px}
+    #candidate-status { max-width:520px; margin:12px auto; }
+    #hearing-options { margin-bottom:12px; }
     #abdomen-result { margin-top:20px; padding-top:16px; border-top:1px solid #ccd9d0; text-align:left; }
     #abdomen-matches small { display:block; }
     #abdomen-matches li { margin-bottom:10px; }
@@ -132,31 +178,42 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       <p class="note">結果画面に、性状に対応する方剤と回答ごとの方剤例を表示します。</p>
       <div id="questions"></div>
       <div id="support-page" hidden>
-        <h2 id="support-title">追加の問診所見</h2>
+        <h2 id="support-title">問診（追加所見）</h2>
         <p>確認できた所見を選んでください。複数選択できます。</p>
         <div id="support-options"></div>
         <button id="finish-support" type="button">切診へ</button>
       </div>
     </form>
 
+    <section class="panel" id="hearing-page" aria-labelledby="hearing-title" hidden>
+      <h2 id="hearing-title">聞診（音・におい）</h2>
+      <p>実際に聞いた音や、確認したにおいを選んでください。未入力でも進めます。</p>
+      <div id="hearing-options" class="choices" role="group" aria-label="聞診所見"></div>
+      <button type="button" id="finish-hearing">問診へ</button>
+    </section>
 
 <section class="panel" id="pulse-page" aria-labelledby="pulse-title" hidden>
   <h2 id="pulse-title">切診（脈診）</h2>
   <p>当てはまる脈を選んでください。複数選べます。未入力でも進めます。</p>
+  <label for="constitution-profile">虚実（診察で評価）</label>
+  <select id="constitution-profile">
+    <option value="">未評価</option>
+    <option>実</option><option>やや実</option><option>中間</option><option>やや虚</option><option>虚</option>
+  </select>
   <div id="pulse-options"></div>
   <div class="pulse-actions">
     <p id="pulse-count" role="status">未選択</p>
-    <button id="finish-pulse" type="button">舌診へ</button>
+    <button id="finish-pulse" type="button">腹診へ</button>
   </div>
 </section>
     <section class="panel" id="tongue" aria-labelledby="tongue-title" hidden>
-      <h2 id="tongue-title">舌診</h2>
-      <p>当てはまる所見を選んでください。複数選択でき、未入力のままでも腹診へ進めます。</p>
+      <h2 id="tongue-title">望診（舌診）</h2>
+      <p>当てはまる所見を選んでください。複数選択でき、未入力のままでも聞診へ進めます。</p>
       <div class="choices" id="tongue-options" role="group" aria-label="舌診所見"></div>
-      <button type="button" id="finish-tongue">腹診へ</button>
+      <button type="button" id="finish-tongue">聞診へ</button>
     </section>
     <section class="panel" id="abdomen" aria-labelledby="abdomen-title" hidden>
-      <h2 id="abdomen-title">腹診</h2>
+      <h2 id="abdomen-title">切診（腹診）</h2>
       <p>部位をタップし、当てはまる所見をすべてチェックしてください。別の部位に切り替えても選択は保持されます。</p>
       <p class="note">正面図。右・左は患者側です。</p>
       <div class="abdomen-map">
@@ -180,16 +237,23 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     </section>
     <section class="panel" aria-labelledby="result-title">
       <h2 id="result-title">5. 性状に対応する方剤</h2>
-      <button id="restart" type="button">最初に戻る</button>
-      <p id="result" role="status" aria-atomic="true">主訴と所見を選んでください。</p>
-
+      <p id="candidate-status" class="note" role="status" hidden></p>
+      <div id="followup" hidden></div>
       <ul id="professional-candidates" aria-label="候補の方剤" hidden></ul>
+      <p id="result" role="status" aria-atomic="true">主訴と所見を選んでください。</p>
+      <button id="restart" type="button">最初に戻る</button>
 
       <section id="integrated-result" hidden>
         <h3>四診の照合</h3>
         <p class="note">資料と入力所見を照合する学習用の診断支援です。</p>
         <div id="integrated-findings"></div>
         <div id="integrated-patterns"></div>
+        <details>
+          <summary>方剤資料を調べる</summary>
+          <label for="formula-reference">方剤</label>
+          <select id="formula-reference"><option value="">方剤を選ぶ</option></select>
+          <div id="formula-reference-detail"></div>
+        </details>
         <div id="model-panel" hidden>
           <h4>AIで候補を比較</h4>
           <p class="note">架空症例の選択所見と資料の要約をOpenAIに送信します。</p>
@@ -469,6 +533,103 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       ]]
     ];
 
+    // 学習用資料から抽出した、主訴別の方剤と判別所見。
+    const caseFindings = [
+      [2, "釣藤散", ["頭痛", "目の充血", "肩こり", "高血圧傾向"]],
+      [2, "抑肝散加陳皮半夏", ["ふらつき", "イライラ", "不眠", "胃腸虚弱"]],
+      [2, "半夏白朮天麻湯", ["回転性めまい", "吐き気", "食欲不振", "胃腸虚弱"]],
+      [2, "苓桂朮甘湯", ["立ちくらみ", "動悸", "身体の重だるさ", "振水音"]],
+      [2, "加味帰脾湯", ["ふらつき", "精神不安", "不眠", "疲れやすい"]],
+      [2, "十全大補湯", ["病後の体力低下", "疲労倦怠感", "食欲不振"]],
+      [2, "六味地黄丸", ["足腰のだるさ", "手足のほてり", "寝汗", "頻尿"]],
+      [2, "八味地黄丸", ["足腰の冷えやだるさ", "腰痛", "頻尿"]],
+      [4, "桂枝湯", ["かぜの初期", "発汗あり", "悪寒・悪風", "虚弱体質"]],
+      [4, "葛根湯", ["かぜの初期", "発汗なし", "悪寒・悪風", "首や背中のこわばり"]],
+      [4, "麻黄湯", ["かぜの初期", "発汗なし", "悪寒・悪風", "発熱", "強い関節痛"]],
+      [4, "荊芥連翹湯", ["咽の腫れや痛み", "鼻づまり", "黄色く粘る鼻水"]],
+      [4, "銀翹解毒散", ["咽の腫れや痛み", "咳", "口渇", "鼻症状が目立たない"]],
+      [4, "藿香正気散", ["夏の発症", "悪寒・悪風", "発熱", "吐き気", "下痢", "体が重だるい"]],
+      [4, "参蘇飲", ["発症前から疲れやすい", "胃腸虚弱", "食欲不振", "淡白舌"]],
+      [5, "柴胡桂枝湯", ["かぜ中期〜後期", "寒熱往来", "食欲不振", "胸脇苦満"]],
+      [5, "麦門冬湯", ["空咳", "痰が切れにくい"]],
+      [6, "小青竜湯", ["透明な鼻水", "水様の痰", "くしゃみ", "冷気で悪化"]],
+      [6, "葛根湯加川芎辛夷", ["鼻づまり", "透明で粘る鼻水", "首や背中のこわばり"]],
+      [6, "辛夷清肺湯", ["鼻づまり", "黄色く粘る鼻水", "後鼻漏"]],
+      [6, "荊芥連翹湯", ["黄色く粘る鼻水", "咽の腫れや痛み", "目の充血"]],
+      [6, "補中益気湯", ["風邪をひきやすい", "疲れやすい", "自汗", "淡白舌", "歯痕舌"]],
+      [6, "六君子湯", ["胃腸虚弱", "食欲不振", "軟便・下痢"]],
+      [6, "小建中湯", ["虚弱体質", "腹部の冷え", "冷えによる腹痛"]],
+      [6, "八味地黄丸", ["足腰の冷えやだるさ", "頻尿", "夜間頻尿"]],
+      [13, "安中散", ["冷えによる胃痛", "温めると楽", "呑酸", "唾液が多い"]],
+      [13, "黄連解毒湯", ["胃痛", "胸やけ", "口内炎", "口渇", "口臭", "紅舌"]],
+      [13, "半夏瀉心湯", ["みぞおちのつかえ", "胸やけ", "口内炎", "軟便・下痢", "腸鳴"]],
+      [13, "平胃散", ["食べ過ぎ", "胃もたれ", "胃の張り", "吐き気"]],
+      [13, "化食養脾湯", ["胃腸虚弱", "消化不良", "食欲不振", "吐き気"]],
+      [13, "六君子湯", ["胃腸虚弱", "食欲不振", "食後の張り", "軟便・下痢"]],
+      [13, "補中益気湯", ["疲れやすい", "食欲不振", "胃下垂"]],
+      [13, "小建中湯", ["虚弱体質", "冷えによる腹痛", "温めると楽"]],
+      [13, "加味逍遙散", ["みぞおちの張る痛み", "ため息", "腹部の張り", "便秘と下痢を繰り返す"]],
+      [14, "大黄甘草湯", ["硬く量の多い便", "口渇", "口臭", "顔面紅潮"]],
+      [14, "麻子仁丸", ["コロコロ便", "便の乾燥"]],
+      [14, "潤腸湯", ["コロコロ便", "皮膚の乾燥", "顔色が白い"]],
+      [14, "大柴胡湯", ["便秘", "腹部の張り", "ガスが多い", "胸脇苦満"]],
+      [14, "加味逍遙散", ["腹部の張り", "精神不安", "便秘と下痢を繰り返す"]],
+      [14, "補中益気湯", ["いきんでも少量", "排便で疲れる", "脱肛"]],
+      [14, "六君子湯", ["胃腸虚弱", "食欲不振", "軟便でも出しにくい"]],
+      [14, "小建中湯", ["虚弱体質", "便が出にくい", "冷えによる腹痛"]],
+      [14, "桂枝加芍薬湯", ["しぶり腹", "腹部の張り", "腹痛"]],
+      [19, "清上防風湯", ["顔面や頭部のニキビ", "皮膚の赤み", "熱感"]],
+      [19, "荊芥連翹湯", ["皮膚の赤み", "咽の腫れや痛み", "鼻の炎症を繰り返す"]],
+      [19, "桂枝茯苓丸", ["月経周期で悪化する皮膚症状", "ニキビ痕", "色素沈着"]],
+      [20, "消風散", ["強いかゆみ", "熱感", "分泌物が多い"]],
+      [21, "荊芥連翹湯", ["皮膚の赤み", "咽の腫れや痛み", "鼻の炎症を繰り返す"]],
+      [21, "竜胆瀉肝湯", ["陰部のかゆみや腫れ", "滲出", "水疱"]],
+      [21, "消風散", ["強いかゆみ", "皮膚の赤み", "滲出"]],
+      [21, "黄連解毒湯", ["皮膚の赤み", "強い熱感", "腫れ", "のぼせ"]],
+      [21, "温清飲", ["皮膚の乾燥", "皮膚の赤み", "皮膚の色ツヤが悪い"]],
+      [22, "当帰飲子", ["皮膚の乾燥", "強いかゆみ", "熱感が目立たない"]],
+      [22, "温清飲", ["皮膚の乾燥", "皮膚の赤み", "皮膚の色ツヤが悪い"]],
+      [24, "防已黄耆湯", ["汗をかきやすい", "むくみ", "疲れやすい"]],
+      [24, "六君子湯", ["胃腸虚弱", "食欲不振", "軟便・下痢", "疲れやすい"]],
+      [24, "当帰芍薬散", ["むくみ", "手足の冷え", "顔色が白い", "月経異常"]],
+      [24, "加味逍遙散", ["のぼせ", "精神不安", "イライラ", "食欲にムラがある"]],
+      [24, "大柴胡湯", ["便秘", "胸脇苦満", "高血圧傾向"]],
+      [24, "桂枝茯苓丸", ["下腹部痛", "冷えのぼせ", "月経異常"]],
+      [24, "桃核承気湯", ["下腹部の抵抗・圧痛", "月経痛", "便秘", "高血圧傾向"]],
+      [24, "防風通聖散", ["腹部に皮下脂肪が多い", "便秘", "むくみ"]],
+      [33, "柴胡加竜骨牡蛎湯", ["精神不安", "驚きやすい", "動悸", "不眠", "胸脇苦満"]],
+      [35, "柴胡加竜骨牡蛎湯", ["目がさえる", "精神不安", "驚きやすい", "動悸", "胸脇苦満", "便秘"]],
+      [35, "竜胆瀉肝湯", ["目がさえる", "イライラ", "頭痛", "目の充血", "口苦", "尿が黄色く少ない"]],
+      [35, "黄連解毒湯", ["目がさえる", "イライラ", "落ち着かない", "顔面紅潮", "紅舌", "黄苔舌"]],
+      [35, "酸棗仁湯", ["心身の疲れ", "眠いが眠れない", "夢が多い", "めまい"]],
+      [35, "加味帰脾湯", ["夢が多い", "顔色が白い", "食欲不振", "軟便・下痢", "動悸"]],
+      [35, "六味地黄丸", ["中途覚醒", "手足のほてり", "寝汗", "耳鳴り"]],
+      [35, "清心蓮子飲", ["中途覚醒", "動悸", "めまい", "頻尿", "残尿感"]],
+      [36, "十全大補湯", ["病後の体力低下", "疲労倦怠感", "手足の冷え", "食欲不振"]],
+      [36, "当帰芍薬散", ["手足の冷え", "経血の色が薄い", "めまい", "むくみ"]],
+      [36, "桂枝茯苓丸", ["経血に血塊", "下腹部痛", "冷えのぼせ"]],
+      [36, "加味逍遙散", ["月経前の不調", "イライラ", "精神不安", "のぼせ"]],
+      [36, "八味地黄丸", ["足腰の冷えやだるさ", "頻尿", "経血量が少ない"]],
+      [36, "六味地黄丸", ["手足のほてり", "寝汗", "経血量が少ない", "頻尿"]],
+    ];
+
+    for (const [number, name, signs] of caseFindings) {
+      if (number === 6) {
+        const {questions, rules} = existingTopics.rhinitis;
+        if (rules.some(rule => rule.name === name)) continue;
+        const phase = "鼻症状が落ち着いている時期";
+        const finding = signs.join("・");
+        if (!questions[0].options.includes(phase)) questions[0].options.push(phase);
+        questions[1].options.push(finding);
+        rules.push({when: {mucus: phase, finding}, name});
+        continue;
+      }
+
+      const examples = chapterExamples.find(([id]) => id === number)[3];
+      const existing = examples.find(example => example[1] === name);
+      if (!existing) examples.push([signs.join("・"), name]);
+    }
+
     const chapters = [
       [1, "頭痛", existingTopics.headache],
       [6, "鼻炎", existingTopics.rhinitis],
@@ -493,6 +654,13 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
 
     chapters.sort(([left], [right]) => left - right);
     const topics = new Map(chapters.map(([number, , topic]) => [String(number), topic]));
+
+    const caseFindingsByTopic = new Map();
+    for (const [number, name, signs] of caseFindings) {
+      const topic = topics.get(String(number));
+      if (!caseFindingsByTopic.has(topic)) caseFindingsByTopic.set(topic, new Map());
+      caseFindingsByTopic.get(topic).set(name, signs);
+    }
 
     const topicSelect = document.querySelector("#topic");
     const form = document.querySelector("#questionnaire");
@@ -565,7 +733,12 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
           .filter(question => Object.hasOwn(rule.when, question.id))
           .map(question => question.label + "：" + rule.when[question.id])
           .join(" ／ ");
+        const findings = caseFindingsByTopic.get(topic)?.get(rule.name);
+        const findingsText = findings?.join("・");
         item.append(name, document.createElement("br"), description);
+        if (findingsText && !description.includes(findingsText)) {
+          appendText(item, "small", "判別所見：" + findingsText);
+        }
         if (common.length) {
           const annotation = document.createElement("small");
           annotation.textContent = "回答との共通点 " + common.map(([, label]) => label).join("・");
@@ -611,7 +784,10 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     topicSelect.addEventListener("change", renderQuestions);
     form.addEventListener("submit", event => event.preventDefault());
 
+    const followups = new Map();
     function renderResult() {
+      followups.clear();
+      document.querySelector('#followup').hidden=true;
       const topic = topics.get(topicSelect.value);
       const answers = new FormData(form);
       const matches = topic.rules.filter(rule =>
@@ -623,23 +799,9 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       const thermalMarkers = getThermalMarkers(answers.get("thermal"));
 
       result.textContent = formulaNames(matches) || "選んだ性状の組み合わせに該当する方剤例なし";
-      const candidates = document.querySelector('#professional-candidates');
-      candidates.hidden = !proMode.checked;
-      candidates.replaceChildren();
-      if (proMode.checked) {
-        const exactNames = new Set(matches.map(rule => rule.name));
-        const names = new Set([...exactNames, ...topic.rules.map(rule => rule.name)]);
-        result.textContent = names.size ? '' : '選んだ症状に対応する候補なし';
-        for (const name of names) {
-          const item = document.createElement('li');
-          const heading = document.createElement('strong');
-          heading.textContent = name;
-          const detail = document.createElement('small');
-          detail.textContent = exactNames.has(name) ? '選んだ性状に一致' : '同じ症状の比較候補';
-          item.append(heading, detail);
-          candidates.append(item);
-        }
-      }
+      if (proMode.checked) renderProfessionalCandidates(topic, answers);
+      document.querySelector('#professional-candidates').hidden = !proMode.checked;
+      document.querySelector('#candidate-status').hidden = !proMode.checked;
       renderAnswerSummary(topic, answers, fatigueMarkers, thermalMarkers);
       renderComparison(topic, [...fatigueMarkers, ...thermalMarkers]);
       const symptomFormulas = new Set(topic.rules.map(rule => rule.name));
@@ -659,7 +821,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-pressed',String(chosen && topicSelect.value===String(number)));
         if(pictureMap[number]!==undefined){const img=document.createElement('img');img.src=pictures[pictureMap[number]];img.alt='';b.append(img);}
         const label=document.createElement('span');label.textContent=title;b.append(label);
-        b.onclick=()=>{if(!chosen || topicSelect.value!==String(number)){resetAnswers();topicSelect.value=String(number);renderQuestions();} chosen=true;renderTiles();showStep(1);};grid.append(b);
+        b.onclick=()=>{if(!chosen || topicSelect.value!==String(number)){resetAnswers();topicSelect.value=String(number);renderQuestions();} chosen=true;renderTiles();showStep(proMode.checked ? 6 : 1);};grid.append(b);
       }
     }
     document.querySelector('#symsearch').addEventListener('input',renderTiles);
@@ -754,7 +916,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "26",
     "2",
     "otsuka",
-    "大塚の臍痛点"
+    "おへそのすぐ上を押すと痛みがあり、抵抗を感じる（大塚の臍痛点）"
   ],
   [
     "荊芥連翹湯",
@@ -782,7 +944,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "24",
     "2",
     "otsuka",
-    "大塚の臍痛点"
+    "おへそのすぐ上を押すと痛みがあり、抵抗を感じる（大塚の臍痛点）"
   ],
   [
     "桂枝茯苓丸",
@@ -967,7 +1129,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       epigastric: { splash: '振水音', full: '膨満感・痞塞感', epiResistance: '抵抗・圧痛', epiTension: '緊張', epiDiscomfort: '不快感' },
       rightRib: { rib: '抵抗・圧痛' },
       leftRib: { rib: '抵抗・圧痛' },
-      navel: { otsuka: '大塚の臍痛点', pulseUp: '腹部大動脈拍動（臍上）', pulseMid: '腹部大動脈拍動（臍周囲）', pulseDown: '腹部大動脈拍動（臍下）', gas: '鼓腸', motion: '腸管蠕動亢進' },
+      navel: { otsuka: 'おへそのすぐ上を押すと痛みがあり、抵抗を感じる（大塚の臍痛点）', pulseUp: '腹部大動脈拍動（臍上）', pulseMid: '腹部大動脈拍動（臍周囲）', pulseDown: '腹部大動脈拍動（臍下）', gas: '鼓腸', motion: '腸管蠕動亢進' },
       lower: { lowerResistance: '抵抗・圧痛', lowerSoft: '腹壁緊張低下', numb: '知覚鈍麻', mass: '腫瘤' },
       leftLower: { lowerResistance: '抵抗・圧痛', shofuku: '小腹急結（索条状抵抗と著明な圧痛）' },
       wall: { rectus: '腹直筋緊張', soft: '腹部が軟弱', thin: '薄い腹壁の突っ張り（ベニア板様）', distended: '膨満・充実' }
@@ -1169,7 +1331,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       }
     }
 
-    document.querySelector('#finish-tongue').onclick = () => showStep(5);
+    document.querySelector('#finish-tongue').onclick = () => showStep(9);
 
     function renderAbdomenResult(symptomFormulas) {
       abdomenResult.hidden = !proMode.checked;
@@ -1226,7 +1388,8 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       form.hidden=(n<1||n>3) && n!==8;
       supportPage.hidden = n !== 8;
       pulsePage.hidden = n !== 7;
-      if (n === 8) renderSupportOptions();
+      hearingPage.hidden = n !== 9;
+      if (n === 8 || n === 9) renderExtraFindings();
       if (n !== 4) modelRequest?.abort();
       fields.forEach((f,i)=>f.hidden=n!==i+1);
       questions.hidden = n !== 3;
@@ -1237,24 +1400,53 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       tonguePage.hidden = n !== 6;
       document.querySelector('#pro-switch').hidden = n !== 0;
       document.querySelector('#result-title').textContent = proMode.checked
-        ? '8. 候補の方剤'
+        ? '候補の方剤'
         : '5. 性状に対応する方剤';
       prev.hidden = n === 0;
       if (n === 4) renderResult();
-      const steps = [[0, '症状'], [1, '体力'], [2, '冷え・ほてり'], [3, '性状']];
-      if (proMode.checked) steps.push([8, '追加所見'], [7, '切診'], [6, '舌診'], [5, '腹診']);
+      const steps = [[0, '症状']];
+      if (proMode.checked) steps.push([6, '望診'], [9, '聞診']);
+      steps.push([1, '体力'], [2, '冷え・ほてり'], [3, '性状']);
+      if (proMode.checked) steps.push([8, '追加問診'], [7, '脈診'], [5, '腹診']);
       steps.push([4, '方剤']);
-      document.querySelector('#stepnav').replaceChildren(...steps.map(([id, label], index) => {
+      const stepNav = document.querySelector('#stepnav');
+      const currentStep = steps.findIndex(([id]) => id === n);
+      function addReturnButton(parent, id, label) {
+        const button = appendText(parent, 'button', label);
+        button.type = 'button';
+        button.onclick = () => showStep(id);
+      }
+      stepNav.replaceChildren(...steps.map(([id, label], index) => {
         const item = document.createElement('span');
-        item.textContent = (index + 1) + '. ' + label;
+        const title = (index + 1) + '. ' + label;
+        if (index < currentStep) addReturnButton(item, id, title);
+        else item.textContent = title;
         if (id === n) {
           item.className = 'current';
           item.setAttribute('aria-current', 'step');
         }
         return item;
       }));
+      const mobileProgress = appendText(stepNav, 'div', '');
+      mobileProgress.className = 'mobile-progress';
+      const caption = appendText(mobileProgress, 'p', '');
+      appendText(caption, 'strong', steps[currentStep][1]);
+      appendText(caption, 'small', (currentStep + 1) + ' / ' + steps.length);
+      const meter = appendText(mobileProgress, 'progress', '');
+      meter.max = steps.length;
+      meter.value = currentStep + 1;
+      meter.setAttribute('aria-label', '問診の進行状況');
+      if (currentStep > 0) {
+        const history = appendText(mobileProgress, 'details', '');
+        appendText(history, 'summary', '前の項目に戻る');
+        const list = appendText(history, 'ul', '');
+        steps.slice(0, currentStep).forEach(([id, label], index) => {
+          addReturnButton(appendText(list, 'li', ''), id, (index + 1) + '. ' + label);
+        });
+      }
       if (chosen) {
         const heading = n === 0 ? document.querySelector('#sympage h2')
+          : n === 9 ? document.querySelector('#hearing-title')
           : n === 8 ? document.querySelector('#support-title')
           : n === 7 ? document.querySelector('#pulse-title')
           : n === 6 ? document.querySelector('#tongue-title')
@@ -1288,8 +1480,10 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     function resetAnswers() {
       form.reset();
       supportOptions.replaceChildren();
+      hearingOptions.replaceChildren();
       for (const name of selectedPulses) pulseButtons.get(name).setAttribute('aria-pressed', 'false');
       selectedPulses.clear();
+      document.querySelector("#constitution-profile").value = "";
       updatePulseSelection();
       tongueInputs.forEach(input => { input.checked = false; });
       findings.clear();
@@ -1313,9 +1507,13 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       if (step === 4 && proMode.checked) {
         showStep(5);
       } else if (step === 5) {
+        showStep(7);
+      } else if (step === 9) {
         showStep(6);
       } else if (step === 6) {
-        showStep(7);
+        showStep(0);
+      } else if (step === 1 && proMode.checked) {
+        showStep(9);
       } else if (step === 7) {
         showStep(8);
       } else if (step === 4 || step === 8) {
@@ -1972,6 +2170,16 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "暑さのあとに悪化,汗をかきやすい,口渇,食欲不振"
   ]
 ]);
+    const hearingPage = document.querySelector('#hearing-page');
+    const hearingOptions = document.querySelector('#hearing-options');
+    const hearingTerms = new Set(['空咳', '口臭', 'ため息', '腸鳴']);
+    const abdominalTerms = {
+      rib:'胸脇苦満', splash:'振水音', full:'みぞおちのつかえ',
+      epiResistance:'みぞおちの抵抗・圧痛', lowerResistance:'下腹部の抵抗・圧痛', shofuku:'小腹急結'
+    };
+    for (const region of Object.values(regions)) {
+      for (const [id, name] of Object.entries(region)) abdominalTerms[id] ??= name;
+    }
     const supportPage = document.querySelector('#support-page');
     const supportOptions = document.querySelector('#support-options');
     const pulsePage = document.querySelector('#pulse-page');
@@ -1987,6 +2195,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
  ["力と滑らかさ", [
   ["replete","実脈","replete"],
   ["vacuous","虚脈","vacuous"],
+  ["weak","弱脈","soft"],
   ["slippery","滑脈","round"],
   ["choppy","渋脈","rough"]
  ]],
@@ -2007,6 +2216,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
  floating:"軽く触れるとよくわかる", deep:"深く押すとよくわかる",
  rapid:"拍動が速く続く", slow:"拍動がゆっくり続く",
  replete:"深く押しても力強い", vacuous:"深く押すとさらに弱くなる",
+ weak:"細く柔らかく、深い位置で弱く触れる",
  slippery:"丸い玉が転がるように滑らか", choppy:"細く短く、引っかかるように触れる",
  surging:"太く、寄せる波のように力強い", fine:"糸のように細いがはっきり触れる",
  wiry:"弓の弦のようにまっすぐ張る", tight:"強く張った縄のように触れる",
@@ -2199,40 +2409,2516 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     let modelPayload;
     const localServer = location.protocol === 'http:' &&
       ['localhost', '127.0.0.1'].includes(location.hostname);
-    if (localServer) {
-      fetch('/api/ai/status', {cache:'no-store'}).then(response => response.json()).then(({enabled}) => {
+    if (localServer || location.protocol === 'https:') {
+      fetch('/api/ai/status', {cache:'no-store'}).then(response => {
+        if (!response.ok) throw new Error('AI status unavailable');
+        return response.json();
+      }).then(({enabled}) => {
         modelPanel.hidden = !enabled;
         unavailable.hidden = Boolean(enabled);
+        if (!enabled) unavailable.textContent = 'AIを使うには、サーバーでOpenAI APIキーを設定してください。';
       }).catch(() => {});
     }
 
     document.querySelector('#finish-support').onclick = () => showStep(7);
-    document.querySelector('#finish-pulse').onclick = () => showStep(6);
+    document.querySelector('#finish-pulse').onclick = () => showStep(5);
+    document.querySelector('#finish-hearing').onclick = () => showStep(1);
 
     function activePatterns() {
       return patternData.filter(([group]) => group === topicGroups[topicSelect.value]);
     }
 
-    function renderSupportOptions() {
+    function renderExtraFindings() {
       if (supportOptions.childElementCount) return;
       const terms = new Set();
       for (const [, , signs, formulas] of activePatterns()) {
         signs.split(',').forEach(sign => terms.add(sign));
         for (const name of formulas.split(',')) {
-          formulaData.get(name)?.split(',').forEach(sign => terms.add(sign));
+          cluesForTopic(topics.get(topicSelect.value), name).forEach(sign => terms.add(sign));
         }
       }
+      const topic = topics.get(topicSelect.value);
+      for (const {name} of topic.rules) {
+        cluesForTopic(topic, name).forEach(sign => terms.add(sign));
+        for (const related of relatedProfiles(name)) {
+          related.profile.clues.forEach(sign => terms.add(sign));
+        }
+      }
+      const physicalTerms = new Set([
+        ...tongueFindings.map(([, name]) => name),
+        ...pulseButtons.keys(),
+        ...Object.values(abdominalTerms)
+      ]);
       for (const term of terms) {
-        if (/(舌$|脈$|胸脇苦満|振水音|抵抗・圧痛|小腹急結)/.test(term)) continue;
+        if (physicalTerms.has(term)) continue;
+        const panel = hearingTerms.has(term) ? hearingOptions : supportOptions;
         const label = document.createElement('label');
         const input = document.createElement('input');
         input.type = 'checkbox';
         input.value = term;
         label.append(input, ' ' + term);
-        supportOptions.append(label);
+        panel.append(label);
+      }
+      if (!hearingOptions.childElementCount) {
+        appendText(hearingOptions, 'p', 'この主訴に登録された聞診所見はありません。');
       }
       if (!supportOptions.childElementCount) {
-        supportOptions.textContent = 'この主訴では、次の画面で脈診・舌診・腹診を入力できます。';
+        appendText(supportOptions, 'p', 'この主訴に登録された追加の問診所見はありません。');
+      }
+    }
+
+    function selectedChecklist() {
+      return [...hearingOptions.querySelectorAll('input:checked'), ...supportOptions.querySelectorAll('input:checked')]
+        .map(input => input.value);
+    }
+
+    function selectedPhysicalFindings() {
+      const tongue = tongueFindings.filter(([id]) => tongueInputs.get(id).checked).map(([, name]) => name);
+      const abdominalIds = new Set([...findings.values()].flatMap(ids => [...ids]));
+      return [...tongue, ...selectedPulses, ...[...abdominalIds].map(id => abdominalTerms[id])];
+    }
+
+    function sweatingConflict(confirmed) {
+      return confirmed.has('発汗なし') && (confirmed.has('発汗あり') || confirmed.has('自汗'));
+    }
+
+    const formulaProfiles = new Map(Object.entries({
+  "真武湯": {
+    "pages": "136–137",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "やや虚"
+    ],
+    "pulse": "沈で微弱、ときに浮弱、遅脈",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "弱脈"
+      ],
+      [
+        "浮脈",
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "強い冷え",
+      "下痢",
+      "身体動揺感",
+      "倦怠感"
+    ],
+    "comparisons": [
+      [
+        "人参湯",
+        "胃部停滞・心窩部痛"
+      ],
+      [
+        "小建中湯",
+        "腹痛と膨満"
+      ],
+      [
+        "大建中湯",
+        "膨満と蠕動亢進"
+      ],
+      [
+        "半夏白朮天麻湯",
+        "食後の眠気と頭重"
+      ],
+      [
+        "苓桂朮甘湯",
+        "立ちくらみと冷えのぼせ"
+      ],
+      [
+        "補中益気湯",
+        "寝汗と日中の眠気"
+      ]
+    ]
+  },
+  "十全大補湯": {
+    "pages": "110–111",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": "沈細または微弱",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "細脈"
+      ],
+      [
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "病後・術後の衰弱",
+      "貧血傾向",
+      "皮膚乾燥"
+    ],
+    "comparisons": [
+      [
+        "補中益気湯",
+        "倦怠感と軽い胸脇苦満"
+      ],
+      [
+        "真武湯",
+        "冷え・下痢・身体動揺感"
+      ],
+      [
+        "小建中湯",
+        "腹痛と腹直筋緊張"
+      ],
+      [
+        "六君子湯",
+        "心窩部膨満と振水音"
+      ],
+      [
+        "人参養栄湯",
+        "咳と不眠"
+      ],
+      [
+        "帰脾湯",
+        "不安や抑うつが目立つ"
+      ]
+    ]
+  },
+  "桃核承気湯": {
+    "pages": "178–179",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "沈実",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "実脈"
+      ]
+    ],
+    "clues": [
+      "便秘",
+      "のぼせ",
+      "左下腹部の索状抵抗と圧痛（小腹急結）"
+    ],
+    "comparisons": [
+      [
+        "大黄牡丹皮湯",
+        "右下腹部の抵抗と圧痛"
+      ],
+      [
+        "桂枝茯苓丸",
+        "体力中等度で便秘が目立たない"
+      ],
+      [
+        "当帰芍薬散",
+        "冷え・浮腫・貧血傾向"
+      ],
+      [
+        "通導散",
+        "心下部の抵抗・圧痛"
+      ]
+    ]
+  },
+  "桂枝茯苓丸": {
+    "pages": "54–55",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "実"
+    ],
+    "pulse": "弱い脈には注意",
+    "pulseGroups": [],
+    "clues": [
+      "のぼせ",
+      "足冷え",
+      "下腹部圧痛"
+    ],
+    "comparisons": [
+      [
+        "桃核承気湯",
+        "便秘と小腹急結"
+      ],
+      [
+        "大黄牡丹皮湯",
+        "右下腹部痛"
+      ],
+      [
+        "当帰芍薬散",
+        "冷え・顔色不良"
+      ],
+      [
+        "加味逍遙散",
+        "不安・不眠が目立つ"
+      ]
+    ]
+  },
+  "通導散": {
+    "pages": "176–177",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": "弱い脈には注意",
+    "pulseGroups": [],
+    "clues": [
+      "便秘",
+      "心窩部の苦満・圧痛",
+      "臍下の抵抗"
+    ],
+    "comparisons": [
+      [
+        "桃核承気湯",
+        "小腹急結とのぼせ"
+      ],
+      [
+        "大黄牡丹皮湯",
+        "右下腹部の自発痛"
+      ],
+      [
+        "桂枝茯苓丸",
+        "便秘が目立たない"
+      ],
+      [
+        "防風通聖散",
+        "臍中心の充実した膨満"
+      ],
+      [
+        "治打撲一方",
+        "打撲後の局所腫脹"
+      ]
+    ]
+  },
+  "柴胡桂枝湯": {
+    "pages": "80–81",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや実",
+      "やや虚"
+    ],
+    "pulse": "浮または弦弱",
+    "pulseGroups": [
+      [
+        "浮脈"
+      ],
+      [
+        "弦脈",
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "胸脇苦満と両側腹直筋緊張",
+      "腹痛",
+      "食欲不振"
+    ],
+    "comparisons": [
+      [
+        "小柴胡湯",
+        "腹直筋緊張が目立たない"
+      ],
+      [
+        "大柴胡湯",
+        "充実・便秘"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "不眠・不安・動悸"
+      ],
+      [
+        "柴胡桂枝乾姜湯",
+        "腹力低下"
+      ],
+      [
+        "四逆散",
+        "腹力が比較的強い"
+      ],
+      [
+        "加味逍遙散",
+        "月経異常と臍周囲圧痛"
+      ]
+    ]
+  },
+  "柴胡加竜骨牡蛎湯": {
+    "pages": "76–77",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "実"
+    ],
+    "pulse": "弦",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ]
+    ],
+    "clues": [
+      "不安",
+      "不眠",
+      "動悸",
+      "胸脇苦満",
+      "腹部大動脈拍動"
+    ],
+    "comparisons": [
+      [
+        "桂枝加竜骨牡蛎湯",
+        "腹力弱く胸脇苦満が目立たない"
+      ],
+      [
+        "抑肝散",
+        "易怒性"
+      ],
+      [
+        "大柴胡湯",
+        "強い心下部抵抗"
+      ],
+      [
+        "柴胡桂枝乾姜湯",
+        "頭汗と口乾"
+      ]
+    ]
+  },
+  "竹筎温胆湯": {
+    "pages": "162–163",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや実"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "感冒後の咳・痰・微熱に不安や不眠"
+    ],
+    "comparisons": [
+      [
+        "滋陰至宝湯",
+        "倦怠感と寝汗"
+      ],
+      [
+        "滋陰降火湯",
+        "夜間の咳と乾燥"
+      ],
+      [
+        "参蘇飲",
+        "胃腸虚弱"
+      ],
+      [
+        "麦門冬湯",
+        "咳き込み・嗄声"
+      ],
+      [
+        "柴陥湯",
+        "咳で胸痛"
+      ],
+      [
+        "清肺湯",
+        "多量の粘稠痰"
+      ]
+    ]
+  },
+  "黄連解毒湯": {
+    "pages": "18–19",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "実",
+      "中間"
+    ],
+    "pulse": "弱い脈には注意",
+    "pulseGroups": [],
+    "clues": [
+      "のぼせ",
+      "顔面紅潮",
+      "不安・不眠",
+      "軽い心下痞鞕"
+    ],
+    "comparisons": [
+      [
+        "三黄瀉心湯",
+        "便秘"
+      ],
+      [
+        "半夏瀉心湯",
+        "心下痞鞕が顕著"
+      ],
+      [
+        "桂枝人参湯",
+        "冷えと胃腸虚弱"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "胸脇苦満と腹部大動脈拍動"
+      ],
+      [
+        "桃核承気湯",
+        "小腹急結と便秘"
+      ]
+    ]
+  },
+  "防風通聖散": {
+    "pages": "222–223",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "実",
+    "pulseGroups": [
+      [
+        "実脈"
+      ]
+    ],
+    "clues": [
+      "便秘",
+      "臍周囲の充実した膨満",
+      "体力充実"
+    ],
+    "comparisons": [
+      [
+        "桃核承気湯",
+        "左下腹部圧痛"
+      ],
+      [
+        "通導散",
+        "心窩部の緊張"
+      ],
+      [
+        "大柴胡湯",
+        "強い胸脇苦満"
+      ],
+      [
+        "防已黄耆湯",
+        "多汗・浮腫・筋肉軟弱"
+      ]
+    ]
+  },
+  "苓桂朮甘湯": {
+    "pages": "254–255",
+    "constitution": [
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": "沈緊",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "緊脈"
+      ]
+    ],
+    "clues": [
+      "立ちくらみ",
+      "動揺感",
+      "動悸"
+    ],
+    "comparisons": [
+      [
+        "半夏白朮天麻湯",
+        "胃もたれと頭重"
+      ],
+      [
+        "五苓散",
+        "口渇と尿量減少"
+      ],
+      [
+        "炙甘草湯",
+        "動悸が主"
+      ],
+      [
+        "半夏厚朴湯",
+        "強い不安と浮遊感"
+      ]
+    ]
+  },
+  "抑肝散加陳皮半夏": {
+    "pages": "242–243",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "慢性的な易怒性・不眠",
+      "体力低下",
+      "左腹部の拍動"
+    ],
+    "comparisons": [
+      [
+        "抑肝散",
+        "体力中等度・拍動が目立たない"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "胸脇苦満・便秘"
+      ],
+      [
+        "桂枝加竜骨牡蛎湯",
+        "冷え・悪夢"
+      ],
+      [
+        "加味逍遙散",
+        "冷えのぼせ"
+      ],
+      [
+        "半夏厚朴湯",
+        "咽喉異物感"
+      ],
+      [
+        "甘麦大棗湯",
+        "急激な興奮"
+      ]
+    ]
+  },
+  "大建中湯": {
+    "pages": "154–155",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": "沈細で遅",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "細脈",
+        "遅脈"
+      ]
+    ],
+    "clues": [
+      "腹部の冷え",
+      "膨満",
+      "蠕動亢進",
+      "腹痛"
+    ],
+    "comparisons": [
+      [
+        "桂枝加芍薬湯",
+        "しぶり腹と腹直筋緊張"
+      ],
+      [
+        "小建中湯",
+        "腹直筋緊張と倦怠感"
+      ],
+      [
+        "当帰四逆加呉茱萸生姜湯",
+        "強い四肢冷感"
+      ],
+      [
+        "真武湯",
+        "動揺感と下痢"
+      ]
+    ]
+  },
+  "五苓散": {
+    "pages": "72–73",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "口渇",
+      "尿量減少",
+      "頭痛",
+      "嘔吐",
+      "浮腫"
+    ],
+    "comparisons": [
+      [
+        "猪苓湯",
+        "排尿痛や不快感"
+      ],
+      [
+        "八味地黄丸",
+        "夜間頻尿と腰の冷え"
+      ],
+      [
+        "呉茱萸湯",
+        "冷えと強い発作性頭痛"
+      ],
+      [
+        "半夏白朮天麻湯",
+        "食欲不振と易疲労"
+      ],
+      [
+        "苓桂朮甘湯",
+        "立ちくらみ"
+      ]
+    ]
+  },
+  "抑肝散": {
+    "pages": "240–241",
+    "constitution": [
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "易怒性",
+      "不眠",
+      "左腹直筋緊張",
+      "震え"
+    ],
+    "comparisons": [
+      [
+        "抑肝散加陳皮半夏",
+        "慢性化・体力低下・腹部拍動"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "胸脇苦満"
+      ],
+      [
+        "甘麦大棗湯",
+        "急な興奮"
+      ],
+      [
+        "加味逍遙散",
+        "冷えや動悸"
+      ],
+      [
+        "半夏厚朴湯",
+        "咽喉異物感"
+      ],
+      [
+        "桂枝加竜骨牡蛎湯",
+        "冷え・悪夢"
+      ]
+    ]
+  },
+  "桂枝人参湯": {
+    "pages": "52–53",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "浮弱",
+    "pulseGroups": [
+      [
+        "浮脈",
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "胃部停滞",
+      "下痢",
+      "冷えに頭痛やのぼせ・動悸"
+    ],
+    "comparisons": [
+      [
+        "人参湯",
+        "胃腸症状が中心"
+      ],
+      [
+        "呉茱萸湯",
+        "発作性頭痛と強い嘔吐"
+      ],
+      [
+        "半夏白朮天麻湯",
+        "めまい"
+      ],
+      [
+        "真武湯",
+        "身体動揺感"
+      ]
+    ]
+  },
+  "半夏白朮天麻湯": {
+    "pages": "210–211",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": "沈弱",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "持続する頭重・めまい",
+      "胃もたれ",
+      "食後の眠気"
+    ],
+    "comparisons": [
+      [
+        "呉茱萸湯",
+        "発作性で強い頭痛・嘔吐"
+      ],
+      [
+        "五苓散",
+        "口渇と尿量減少"
+      ],
+      [
+        "釣藤散",
+        "早朝頭痛"
+      ],
+      [
+        "葛根湯",
+        "頸肩のこり"
+      ],
+      [
+        "苓桂朮甘湯",
+        "のぼせとめまい"
+      ],
+      [
+        "桂枝人参湯",
+        "下痢・唾液過多"
+      ],
+      [
+        "真武湯",
+        "身体動揺感"
+      ]
+    ]
+  },
+  "荊芥連翹湯": {
+    "pages": "40–41",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": "著しく弱い脈には注意",
+    "pulseGroups": [],
+    "clues": [
+      "慢性の鼻・扁桃・耳の症状",
+      "にきび",
+      "手掌・足底発汗"
+    ],
+    "comparisons": [
+      [
+        "葛根湯",
+        "感冒初期と項背のこわばり"
+      ],
+      [
+        "葛根湯加川芎辛夷",
+        "鼻症状が主"
+      ],
+      [
+        "小柴胡湯加桔梗石膏",
+        "咽頭・扁桃炎と強い胸脇苦満"
+      ],
+      [
+        "柴胡清肝湯",
+        "リンパ節・扁桃の腫れ"
+      ],
+      [
+        "温清飲",
+        "乾燥・紅み"
+      ]
+    ]
+  },
+  "補中益気湯": {
+    "pages": "224–225",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "倦怠感",
+      "食欲不振",
+      "寝汗",
+      "日中の眠気",
+      "軽い胸脇苦満"
+    ],
+    "comparisons": [
+      [
+        "十全大補湯",
+        "貧血・乾燥・冷え"
+      ],
+      [
+        "人参養栄湯",
+        "咳と不眠"
+      ],
+      [
+        "小柴胡湯",
+        "胸脇苦満"
+      ],
+      [
+        "帰脾湯",
+        "貧血傾向・不安"
+      ],
+      [
+        "六君子湯",
+        "胃もたれ・悪心"
+      ]
+    ]
+  },
+  "柴胡清肝湯": {
+    "pages": "82–83",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": "弦",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ]
+    ],
+    "clues": [
+      "反復する扁桃・頸部リンパ節の腫れ",
+      "湿疹"
+    ],
+    "comparisons": [
+      [
+        "荊芥連翹湯",
+        "青年期以降のにきびや鼻症状"
+      ],
+      [
+        "小柴胡湯",
+        "強い胸脇苦満"
+      ],
+      [
+        "柴胡桂枝湯",
+        "腹直筋緊張と腹痛"
+      ],
+      [
+        "小建中湯",
+        "腹壁が薄く便通異常"
+      ]
+    ]
+  },
+  "葛根湯加川芎辛夷": {
+    "pages": "26–27",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": "弱い脈には注意",
+    "pulseGroups": [],
+    "clues": [
+      "慢性鼻閉・後鼻漏",
+      "頭重",
+      "項背部こわばり"
+    ],
+    "comparisons": [
+      [
+        "葛根湯",
+        "感冒初期"
+      ],
+      [
+        "荊芥連翹湯",
+        "化膿傾向と慢性炎症"
+      ],
+      [
+        "辛夷清肺湯",
+        "膿性鼻漏と局所熱感・疼痛"
+      ],
+      [
+        "小青竜湯",
+        "水様鼻漏"
+      ]
+    ]
+  },
+  "呉茱萸湯": {
+    "pages": "68–69",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "虚"
+    ],
+    "pulse": "沈細",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "細脈"
+      ]
+    ],
+    "clues": [
+      "冷えで誘発される発作性頭痛と悪心・嘔吐"
+    ],
+    "comparisons": [
+      [
+        "半夏白朮天麻湯",
+        "持続性頭痛とめまい"
+      ],
+      [
+        "釣藤散",
+        "早朝頭痛"
+      ],
+      [
+        "五苓散",
+        "口渇と尿量減少"
+      ],
+      [
+        "葛根湯",
+        "項背部のこり"
+      ]
+    ]
+  },
+  "小柴胡湯": {
+    "pages": "118–119",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや虚"
+    ],
+    "pulse": "弦",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ]
+    ],
+    "clues": [
+      "胸脇苦満",
+      "口苦・口粘",
+      "白苔",
+      "食欲不振"
+    ],
+    "comparisons": [
+      [
+        "大柴胡湯",
+        "強い胸脇苦満と便秘"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "不安・不眠と腹部拍動"
+      ],
+      [
+        "柴胡桂枝湯",
+        "両側腹直筋緊張"
+      ],
+      [
+        "柴胡桂枝乾姜湯",
+        "やせ型と腹部拍動"
+      ],
+      [
+        "四逆散",
+        "腹力・冷え・発汗"
+      ]
+    ]
+  },
+  "桂枝茯苓丸加薏苡仁": {
+    "pages": "56–57",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "実"
+    ],
+    "pulse": "弱い脈には注意",
+    "pulseGroups": [],
+    "clues": [
+      "のぼせ",
+      "下腹部圧痛",
+      "にきび・肌荒れ"
+    ],
+    "comparisons": [
+      [
+        "桃核承気湯",
+        "便秘と小腹急結"
+      ],
+      [
+        "大黄牡丹皮湯",
+        "右下腹部の圧痛と自発痛"
+      ],
+      [
+        "当帰芍薬散",
+        "貧血傾向と浮腫"
+      ],
+      [
+        "加味逍遙散",
+        "軽い胸脇苦満と不眠"
+      ],
+      [
+        "温経湯",
+        "口唇乾燥・手のほてり"
+      ]
+    ]
+  },
+  "疎経活血湯": {
+    "pages": "148–149",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや実",
+      "やや虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "腰から下肢の痛み・しびれ",
+      "夜間・飲酒・疲労で悪化"
+    ],
+    "comparisons": [
+      [
+        "五積散",
+        "朝に強い痛み"
+      ],
+      [
+        "桂枝茯苓丸",
+        "下腹部抵抗が目立つ"
+      ],
+      [
+        "越婢加朮湯",
+        "腫脹・熱感"
+      ],
+      [
+        "桂枝加朮附湯",
+        "四肢冷感と胃腸虚弱"
+      ],
+      [
+        "薏苡仁湯",
+        "慢性の関節腫脹・筋肉痛"
+      ]
+    ]
+  },
+  "桂枝加朮附湯": {
+    "pages": "46–47",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "虚",
+    "pulseGroups": [
+      [
+        "虚脈"
+      ]
+    ],
+    "clues": [
+      "冷えで悪化する四肢関節痛",
+      "こわばり",
+      "胃腸虚弱"
+    ],
+    "comparisons": [
+      [
+        "越婢加朮湯",
+        "熱感・口渇・自汗"
+      ],
+      [
+        "麻杏薏甘湯",
+        "冷えを契機とした腫脹"
+      ],
+      [
+        "薏苡仁湯",
+        "局所の熱感"
+      ],
+      [
+        "防已黄耆湯",
+        "浮腫・多汗"
+      ],
+      [
+        "大防風湯",
+        "乾燥・貧血傾向"
+      ]
+    ]
+  },
+  "温経湯": {
+    "pages": "10–11",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "口唇乾燥",
+      "手足のほてり",
+      "下腹部の冷え",
+      "月経異常"
+    ],
+    "comparisons": [
+      [
+        "当帰芍薬散",
+        "貧血傾向と浮腫"
+      ],
+      [
+        "桂枝茯苓丸",
+        "臍下の圧痛とのぼせ"
+      ],
+      [
+        "当帰四逆加呉茱萸生姜湯",
+        "冷えで増悪する腰・下腹部痛"
+      ],
+      [
+        "芎帰膠艾湯",
+        "四肢冷感と出血傾向"
+      ]
+    ]
+  },
+  "柴苓湯": {
+    "pages": "86–87",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": "弦",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ]
+    ],
+    "clues": [
+      "胸脇苦満と口渇・尿量減少・浮腫"
+    ],
+    "comparisons": [
+      [
+        "小柴胡湯",
+        "胸脇苦満と口苦が中心"
+      ],
+      [
+        "五苓散",
+        "口渇・尿量減少が中心"
+      ],
+      [
+        "茵蔯五苓散",
+        "ときに黄疸"
+      ],
+      [
+        "胃苓湯",
+        "水様性下痢と膨満"
+      ],
+      [
+        "半夏瀉心湯",
+        "心下痞鞕と腹鳴"
+      ]
+    ]
+  },
+  "当帰四逆加呉茱萸生姜湯": {
+    "pages": "184–185",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "沈細",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "細脈"
+      ]
+    ],
+    "clues": [
+      "四肢冷感",
+      "冷えで増悪する下腹部痛・腰痛",
+      "しもやけ"
+    ],
+    "comparisons": [
+      [
+        "当帰芍薬散",
+        "めまい・浮腫"
+      ],
+      [
+        "当帰建中湯",
+        "腹痛・便通異常が主"
+      ],
+      [
+        "五積散",
+        "下半身の冷えと上半身のほてり"
+      ],
+      [
+        "苓姜朮甘湯",
+        "冷えて重い腰痛"
+      ],
+      [
+        "温経湯",
+        "手のほてりと口唇乾燥"
+      ]
+    ]
+  },
+  "牛車腎気丸": {
+    "pages": "66–67",
+    "constitution": [
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": "沈",
+    "pulseGroups": [
+      [
+        "沈脈"
+      ]
+    ],
+    "clues": [
+      "腰・下肢痛",
+      "冷え",
+      "しびれ",
+      "浮腫と排尿異常"
+    ],
+    "comparisons": [
+      [
+        "八味地黄丸",
+        "浮腫・腰痛・排尿異常が比較的軽い"
+      ],
+      [
+        "六味丸",
+        "冷えが目立たない"
+      ],
+      [
+        "五苓散",
+        "頭痛・めまい"
+      ],
+      [
+        "猪苓湯",
+        "排尿痛・血尿"
+      ],
+      [
+        "清心蓮子飲",
+        "胃腸虚弱"
+      ],
+      [
+        "竜胆瀉肝湯",
+        "体力があり排尿痛が強い"
+      ],
+      [
+        "五淋散",
+        "慢性の頻尿や残尿感"
+      ],
+      [
+        "疎経活血湯",
+        "夜間痛と臍下圧痛"
+      ],
+      [
+        "苓姜朮甘湯",
+        "冷えて重い腰痛"
+      ]
+    ]
+  },
+  "加味帰脾湯": {
+    "pages": "28–29",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "貧血傾向",
+      "不安・焦燥",
+      "不眠",
+      "微熱と軽い胸脇苦満"
+    ],
+    "comparisons": [
+      [
+        "帰脾湯",
+        "微熱や胸脇苦満が目立たない"
+      ],
+      [
+        "十全大補湯",
+        "乾燥と冷え"
+      ],
+      [
+        "桂枝加竜骨牡蛎湯",
+        "腹部拍動"
+      ],
+      [
+        "補中益気湯",
+        "倦怠感"
+      ],
+      [
+        "人参養栄湯",
+        "乾燥と咳"
+      ],
+      [
+        "芎帰膠艾湯",
+        "出血傾向"
+      ],
+      [
+        "黄連解毒湯",
+        "のぼせ・興奮"
+      ]
+    ]
+  },
+  "茵蔯蒿湯": {
+    "pages": "6–7",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": "沈実",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "実脈"
+      ]
+    ],
+    "clues": [
+      "上腹部膨満",
+      "悪心",
+      "便秘",
+      "口渇",
+      "皮膚のかゆみ"
+    ],
+    "comparisons": [
+      [
+        "茵蔯五苓散",
+        "浮腫や下痢"
+      ],
+      [
+        "大柴胡湯",
+        "強い季肋部抵抗"
+      ],
+      [
+        "小柴胡湯",
+        "便秘が目立たない"
+      ]
+    ]
+  },
+  "葛根湯": {
+    "pages": "24–25",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": "熱性疾患では浮数実、慢性疾患では弱い脈に注意",
+    "pulseGroups": [],
+    "clues": [
+      "感冒初期",
+      "悪寒",
+      "無汗",
+      "首・肩のこわばり"
+    ],
+    "comparisons": [
+      [
+        "麻黄湯",
+        "関節痛・筋肉痛が顕著"
+      ],
+      [
+        "桂枝湯",
+        "自汗・脈と腹力が弱い"
+      ],
+      [
+        "香蘇散",
+        "胃腸虚弱"
+      ],
+      [
+        "麻黄附子細辛湯",
+        "強い悪寒と体力低下"
+      ]
+    ]
+  },
+  "当帰芍薬散": {
+    "pages": "186–187",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "沈・弱",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "冷え",
+      "貧血傾向",
+      "浮腫",
+      "月経異常"
+    ],
+    "comparisons": [
+      [
+        "桂枝茯苓丸",
+        "下腹部自発痛"
+      ],
+      [
+        "加味逍遙散",
+        "不安・不眠"
+      ],
+      [
+        "当帰四逆加呉茱萸生姜湯",
+        "寒冷で悪化する痛み"
+      ],
+      [
+        "温経湯",
+        "乾燥と手足のほてり"
+      ]
+    ]
+  },
+  "六君子湯": {
+    "pages": "244–245",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "沈弱",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "食欲不振",
+      "胃もたれ",
+      "悪心",
+      "腹力低下・振水音"
+    ],
+    "comparisons": [
+      [
+        "四君子湯",
+        "体力と腹力がさらに低下"
+      ],
+      [
+        "人参湯",
+        "冷え・下痢・心窩部痛"
+      ],
+      [
+        "茯苓飲",
+        "げっぷ・胃部膨満"
+      ],
+      [
+        "半夏瀉心湯",
+        "心下痞鞕・腹鳴"
+      ],
+      [
+        "安中散",
+        "胃痛・胸やけ"
+      ],
+      [
+        "補中益気湯",
+        "寝汗・倦怠感"
+      ]
+    ]
+  },
+  "十味敗毒湯": {
+    "pages": "112–113",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "膿疱・反復する化膿",
+      "比較的少ない滲出液"
+    ],
+    "comparisons": [
+      [
+        "消風散",
+        "湿潤と強いかゆみ"
+      ],
+      [
+        "温清飲",
+        "乾燥と落屑"
+      ],
+      [
+        "清上防風湯",
+        "顔面の発赤"
+      ],
+      [
+        "治頭瘡一方",
+        "頭・顔の湿潤した皮疹と便秘"
+      ],
+      [
+        "排膿散及湯",
+        "局所の炎症"
+      ],
+      [
+        "桂枝茯苓丸加薏苡仁",
+        "のぼせと月経異常・臍傍圧痛"
+      ]
+    ]
+  },
+  "桂枝加竜骨牡蛎湯": {
+    "pages": "48–49",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": "浮弱",
+    "pulseGroups": [
+      [
+        "浮脈",
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "冷えと易疲労",
+      "不安",
+      "浅い眠り・悪夢",
+      "腹部拍動"
+    ],
+    "comparisons": [
+      [
+        "柴胡加竜骨牡蛎湯",
+        "体力充実と胸脇苦満"
+      ],
+      [
+        "柴胡桂枝乾姜湯",
+        "口乾・頭汗"
+      ],
+      [
+        "加味逍遙散",
+        "月経異常や冷えのぼせ"
+      ],
+      [
+        "半夏厚朴湯",
+        "咽喉異物感"
+      ],
+      [
+        "帰脾湯・加味帰脾湯",
+        "抑うつと貧血傾向または微熱"
+      ],
+      [
+        "小建中湯",
+        "腹痛・便通異常"
+      ]
+    ]
+  },
+  "小柴胡湯加桔梗石膏": {
+    "pages": "120–121",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや虚"
+    ],
+    "pulse": "弦",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ]
+    ],
+    "clues": [
+      "咽頭痛・熱感・嚥下時痛",
+      "微熱",
+      "胸脇苦満"
+    ],
+    "comparisons": [
+      [
+        "小柴胡湯",
+        "咽頭の症状が軽い"
+      ],
+      [
+        "桔梗湯",
+        "胸脇苦満が目立たない"
+      ],
+      [
+        "荊芥連翹湯",
+        "慢性反復"
+      ],
+      [
+        "柴胡清肝湯",
+        "リンパ節や扁桃の腫れ"
+      ]
+    ]
+  },
+  "茯苓飲合半夏厚朴湯": {
+    "pages": "216–217",
+    "constitution": [
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "咽喉異物感に胃部膨満",
+      "げっぷ・胸やけ",
+      "振水音"
+    ],
+    "comparisons": [
+      [
+        "茯苓飲",
+        "胃症状が中心"
+      ],
+      [
+        "半夏厚朴湯",
+        "咽喉異物感が中心"
+      ],
+      [
+        "半夏瀉心湯",
+        "心下痞鞕と下痢・腹鳴"
+      ],
+      [
+        "柴朴湯",
+        "胸脇苦満と長引く経過"
+      ]
+    ]
+  },
+  "半夏瀉心湯": {
+    "pages": "208–209",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "心下痞鞕",
+      "胸やけ",
+      "腹鳴",
+      "下痢",
+      "口内炎"
+    ],
+    "comparisons": [
+      [
+        "黄連解毒湯",
+        "のぼせ・顔面紅潮"
+      ],
+      [
+        "六君子湯",
+        "胃腸虚弱と振水音"
+      ],
+      [
+        "人参湯",
+        "冷えと心窩部痛"
+      ],
+      [
+        "茯苓飲合半夏厚朴湯",
+        "げっぷと咽喉異物感"
+      ]
+    ]
+  },
+  "大柴胡湯": {
+    "pages": "156–157",
+    "constitution": [
+      "実",
+      "やや実"
+    ],
+    "partial": [
+      "やや実"
+    ],
+    "pulse": "弦または沈実",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ],
+      [
+        "沈脈",
+        "実脈"
+      ]
+    ],
+    "clues": [
+      "体力充実",
+      "強い胸脇苦満",
+      "便秘"
+    ],
+    "comparisons": [
+      [
+        "小柴胡湯",
+        "体力中等度で便秘が目立たない"
+      ],
+      [
+        "四逆散",
+        "腹直筋緊張と肩・項背のこり"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "腹部拍動・不安・不眠"
+      ],
+      [
+        "柴胡桂枝湯",
+        "腹直筋緊張と頭痛・関節痛"
+      ]
+    ]
+  },
+  "帰脾湯": {
+    "pages": "198–199",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "体力低下",
+      "貧血傾向",
+      "不安・不眠",
+      "動悸",
+      "寝汗"
+    ],
+    "comparisons": [
+      [
+        "加味帰脾湯",
+        "微熱と軽い胸脇苦満"
+      ],
+      [
+        "十全大補湯",
+        "倦怠感や貧血傾向が主"
+      ],
+      [
+        "桂枝加竜骨牡蛎湯",
+        "腹部拍動"
+      ],
+      [
+        "補中益気湯",
+        "倦怠感が主"
+      ],
+      [
+        "人参養栄湯",
+        "咳と乾燥"
+      ],
+      [
+        "黄連解毒湯",
+        "のぼせと興奮"
+      ]
+    ]
+  },
+  "人参湯": {
+    "pages": "196–197",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間",
+      "虚"
+    ],
+    "pulse": "沈弱細",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "弱脈",
+        "細脈"
+      ]
+    ],
+    "clues": [
+      "胃部停滞",
+      "心窩部痛",
+      "下痢",
+      "四肢冷感"
+    ],
+    "comparisons": [
+      [
+        "安中散",
+        "胸やけ・胃痛"
+      ],
+      [
+        "桂枝人参湯",
+        "頭痛・動悸"
+      ],
+      [
+        "茯苓飲",
+        "膨満・げっぷ"
+      ],
+      [
+        "半夏瀉心湯",
+        "腹鳴と心下痞鞕"
+      ],
+      [
+        "真武湯",
+        "めまいと下痢"
+      ],
+      [
+        "四君子湯",
+        "冷えや心窩部痛が目立たない"
+      ],
+      [
+        "黄連湯",
+        "口内炎や黄苔"
+      ]
+    ]
+  },
+  "小建中湯": {
+    "pages": "116–117",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "弱",
+    "pulseGroups": [
+      [
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "虚弱",
+      "腹痛",
+      "便通異常",
+      "両側腹直筋緊張"
+    ],
+    "comparisons": [
+      [
+        "桂枝加芍薬湯",
+        "体力がややある"
+      ],
+      [
+        "大建中湯",
+        "鼓腸・蠕動亢進"
+      ],
+      [
+        "当帰建中湯",
+        "下腹部痛・月経痛"
+      ],
+      [
+        "黄耆建中湯",
+        "より強い体力低下と寝汗"
+      ],
+      [
+        "桂枝加竜骨牡蛎湯",
+        "腹部拍動・不安"
+      ],
+      [
+        "真武湯",
+        "身体動揺感と下痢"
+      ]
+    ]
+  },
+  "大黄牡丹皮湯": {
+    "pages": "152–153",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "右下腹部の自発痛・圧痛",
+      "便秘傾向"
+    ],
+    "comparisons": [
+      [
+        "桃核承気湯",
+        "左の小腹急結とのぼせ"
+      ],
+      [
+        "桂枝茯苓丸",
+        "体力中等度・便秘が目立たない"
+      ],
+      [
+        "通導散",
+        "心窩部圧痛と不安・不眠"
+      ]
+    ]
+  },
+  "八味地黄丸": {
+    "pages": "204–205",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "やや実",
+      "虚"
+    ],
+    "pulse": "極端に弱い脈には注意",
+    "pulseGroups": [],
+    "clues": [
+      "夜間頻尿",
+      "腰・下肢の冷えと痛み",
+      "小腹不仁"
+    ],
+    "comparisons": [
+      [
+        "牛車腎気丸",
+        "浮腫・下肢しびれ"
+      ],
+      [
+        "六味丸",
+        "冷感が目立たない"
+      ],
+      [
+        "五苓散",
+        "口渇と尿量減少"
+      ],
+      [
+        "猪苓湯",
+        "排尿痛・血尿"
+      ],
+      [
+        "清心蓮子飲",
+        "胃腸虚弱"
+      ],
+      [
+        "竜胆瀉肝湯",
+        "排尿痛が強い"
+      ],
+      [
+        "五淋散",
+        "慢性の頻尿・残尿感"
+      ],
+      [
+        "疎経活血湯",
+        "夜間痛"
+      ],
+      [
+        "苓姜朮甘湯",
+        "冷えて重い腰痛"
+      ]
+    ]
+  },
+  "猪苓湯": {
+    "pages": "172–173",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "頻尿",
+      "残尿感",
+      "排尿痛",
+      "口渇",
+      "尿量減少"
+    ],
+    "comparisons": [
+      [
+        "五苓散",
+        "頭痛・めまい"
+      ],
+      [
+        "八味地黄丸",
+        "夜間尿・腰冷え・小腹不仁"
+      ],
+      [
+        "五淋散",
+        "軽い口渇と四肢冷感"
+      ],
+      [
+        "竜胆瀉肝湯",
+        "生殖器の炎症症状"
+      ],
+      [
+        "猪苓湯合四物湯",
+        "慢性化と皮膚乾燥"
+      ],
+      [
+        "清心蓮子飲",
+        "胃腸虚弱と易疲労"
+      ]
+    ]
+  },
+  "小青竜湯": {
+    "pages": "122–123",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": "弱い脈には注意",
+    "pulseGroups": [],
+    "clues": [
+      "水様鼻汁・痰",
+      "くしゃみ",
+      "鼻閉"
+    ],
+    "comparisons": [
+      [
+        "苓甘姜味辛夏仁湯",
+        "体力低下・浮腫・冷え"
+      ],
+      [
+        "麻杏甘石湯",
+        "強い咳・自汗・口渇"
+      ],
+      [
+        "麦門冬湯",
+        "のどの刺激感・切れにくい痰"
+      ],
+      [
+        "麻黄湯",
+        "悪寒と筋肉痛"
+      ],
+      [
+        "葛根湯加川芎辛夷",
+        "項背のこり"
+      ]
+    ]
+  },
+  "辛夷清肺湯": {
+    "pages": "130–131",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "膿性鼻漏・後鼻漏",
+      "鼻周囲の熱感・疼痛"
+    ],
+    "comparisons": [
+      [
+        "葛根湯加川芎辛夷",
+        "項背部のこわばり"
+      ],
+      [
+        "荊芥連翹湯",
+        "耳・扁桃・皮膚の慢性症状"
+      ],
+      [
+        "小青竜湯",
+        "水様鼻漏"
+      ]
+    ]
+  },
+  "半夏厚朴湯": {
+    "pages": "206–207",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや実",
+      "やや虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "咽喉の異物感や閉塞感",
+      "不安",
+      "時に振水音"
+    ],
+    "comparisons": [
+      [
+        "加味逍遙散",
+        "発作性発汗・熱感"
+      ],
+      [
+        "苓桂朮甘湯",
+        "立ちくらみ"
+      ],
+      [
+        "柴胡桂枝乾姜湯",
+        "口乾・倦怠感・腹部拍動"
+      ],
+      [
+        "桂枝加竜骨牡蛎湯",
+        "虚弱と動悸"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "強い胸脇苦満"
+      ]
+    ]
+  },
+  "加味逍遙散": {
+    "pages": "30–31",
+    "constitution": [
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "弦またはやや弱",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ],
+      [
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "冷えのぼせ",
+      "発作性発汗",
+      "月経異常",
+      "不安・不眠"
+    ],
+    "comparisons": [
+      [
+        "補中益気湯",
+        "倦怠感と寝汗"
+      ],
+      [
+        "抑肝散",
+        "易怒性と興奮"
+      ],
+      [
+        "当帰芍薬散",
+        "顔色不良と冷え"
+      ],
+      [
+        "小柴胡湯",
+        "より目立つ胸脇苦満"
+      ]
+    ]
+  },
+  "柴胡桂枝乾姜湯": {
+    "pages": "78–79",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "虚"
+    ],
+    "pulse": "弦細",
+    "pulseGroups": [
+      [
+        "弦脈",
+        "細脈"
+      ]
+    ],
+    "clues": [
+      "口乾",
+      "頭部の発汗・寝汗",
+      "腹力低下",
+      "腹部拍動"
+    ],
+    "comparisons": [
+      [
+        "柴胡加竜骨牡蛎湯",
+        "強い胸脇苦満"
+      ],
+      [
+        "小柴胡湯",
+        "腹壁の緊張"
+      ],
+      [
+        "柴胡桂枝湯",
+        "身体痛・胃腸症状"
+      ],
+      [
+        "桂枝加竜骨牡蛎湯",
+        "腹部拍動が共通"
+      ],
+      [
+        "加味逍遙散",
+        "月経異常・臍傍圧痛"
+      ]
+    ]
+  },
+  "四逆散": {
+    "pages": "98–99",
+    "constitution": [
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": "弦",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ]
+    ],
+    "clues": [
+      "胸脇苦満",
+      "腹直筋緊張",
+      "四肢冷感",
+      "いらいら"
+    ],
+    "comparisons": [
+      [
+        "大柴胡湯",
+        "体力充実と便秘"
+      ],
+      [
+        "小柴胡湯",
+        "口中不快・悪心"
+      ],
+      [
+        "柴胡桂枝湯",
+        "腹力や胸脇苦満が比較的弱い"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "不眠・動悸・腹部拍動"
+      ]
+    ]
+  }
+}));
+
+    function profileFor(name) {
+      return formulaProfiles.get(name.replaceAll('蠣', '蛎').replaceAll('龍', '竜')
+        .replaceAll('術', '朮').replaceAll('筍', '筎')
+        .replaceAll('菌蔯', '茵蔯').replaceAll('茵陳', '茵蔯'));
+    }
+
+    function relatedProfiles(name) {
+      const entries = profileFor(name)?.comparisons ?? [];
+      return entries.flatMap(([label]) => label.split('・')).flatMap(related => {
+        const profile = profileFor(related);
+        return profile ? [{name:related, profile}] : [];
+      });
+    }
+
+    function profileMatch(profile) {
+      const constitution = document.querySelector('#constitution-profile').value;
+      if (!profile) return {constitution: null, pulse: false};
+      return {
+        constitution: constitution ? profile.constitution.includes(constitution) : null,
+        pulse: profile.pulseGroups.some(group => group.every(sign => selectedPulses.has(sign)))
+      };
+    }
+
+    function renderFormulaProfile(parent, name) {
+      const profile = profileFor(name);
+      if (!profile) return;
+      const match = profileMatch(profile);
+      const details = parent.appendChild(document.createElement('details'));
+      appendText(details, 'summary', '虚実・脈証・類似方剤');
+      appendText(details, 'p', '虚実：' + profile.constitution.join('〜') +
+        (profile.partial.length ? '（境界の一部：' + profile.partial.join('、') + '）' : '') +
+        (match.constitution === null ? '' : match.constitution ? '｜入力と重なる' : '｜入力は資料の範囲外'));
+      appendText(details, 'p', '脈証：' + (profile.pulse || '資料に記載なし') +
+        (match.pulse ? '｜入力と一致' : ''));
+      appendText(details, 'p', '比較の目安：' + profile.clues.join('、'));
+      const comparisons = details.appendChild(document.createElement('ul'));
+      for (const [other, distinction] of profile.comparisons) {
+        appendText(comparisons, 'li', other + '：' + distinction);
+      }
+    }
+
+    const unspecifiedAnswers = new Set(['未確認', 'その他']);
+
+    function cluesForTopic(topic, name) {
+      const general = formulaData.get(name)?.split(',') ?? [];
+      const local = caseFindingsByTopic.get(topic)?.get(name) ?? [];
+      return [...new Set([...general, ...local, ...(profileFor(name)?.clues ?? [])])];
+    }
+
+    function formulaEvidence(topic, answers) {
+      const byName = new Map();
+      const confirmed = new Set([...selectedChecklist(), ...selectedPhysicalFindings()]);
+      for (const rule of topic.rules) {
+        if (!byName.has(rule.name)) byName.set(rule.name, new Set(cluesForTopic(topic, rule.name)));
+        const clues = byName.get(rule.name);
+        // Reuse explicitly registered answers; an unanswered question contributes no evidence.
+        for (const answer of Object.values(rule.when)) {
+          if (!unspecifiedAnswers.has(answer)) clues.add(answer);
+        }
+      }
+      for (const {id} of topic.questions) {
+        const answer = answers.get(id);
+        if (answer && !unspecifiedAnswers.has(answer)) confirmed.add(answer);
+      }
+      if (answers.get('constitution') === '疲れやすく、休みたくなる') confirmed.add('疲れやすい');
+
+      for(const [sign,value] of followups) {
+        if(sign==='発汗あり'){
+          ['自汗','発汗あり','発汗なし'].forEach(k=>confirmed.delete(k));
+          if(value!=='不明') confirmed.add(value==='あり'?'発汗あり':'発汗なし');
+        } else if(value==='あり') confirmed.add(sign);
+      }
+      for (const [, sign, , names] of tongueFindings) {
+        for (const name of names) byName.get(name)?.add(sign);
+      }
+      for (const [name, , , ids] of abdomenReferences) {
+        for (const id of ids.split(',').filter(Boolean)) {
+          if (abdominalTerms[id]) byName.get(name)?.add(abdominalTerms[id]);
+        }
+      }
+      for (const name of [...byName.keys()]) {
+        for (const related of relatedProfiles(name)) {
+          if (!byName.has(related.name) && related.profile.clues.some(clue => confirmed.has(clue))) {
+            byName.set(related.name, new Set(cluesForTopic(topic, related.name)));
+          }
+        }
+      }
+      return {byName, confirmed};
+    }
+
+    function contradictsSweating(clues, confirmed) {
+      const dry = clues.has('発汗なし');
+      const sweating = clues.has('発汗あり') || clues.has('自汗');
+      return (dry && !sweating && (confirmed.has('発汗あり') || confirmed.has('自汗'))) ||
+        (sweating && !dry && confirmed.has('発汗なし'));
+    }
+
+    function rankFormulas(byName, confirmed) {
+      const counts = new Map();
+      for (const clues of byName.values()) {
+        for (const clue of clues) counts.set(clue, (counts.get(clue) ?? 0) + 1);
+      }
+      const ranked = [...byName].map(([name, clues]) => {
+        const matches = [...clues].filter(clue => confirmed.has(clue));
+        // A clue exclusive to one candidate counts twice as much as a clue shared by some candidates.
+        const distinguishing = matches.filter(clue => counts.get(clue) === 1 || counts.get(clue) < byName.size);
+        const score = distinguishing.reduce((sum, clue) => sum + (counts.get(clue) === 1 ? 2 : 1), 0);
+        const profile = profileMatch(profileFor(name));
+        const support = Number(profile.constitution === true) + Number(profile.pulse);
+        return {name, clues, matches, distinguishing, score, support, conflicting:contradictsSweating(clues, confirmed)};
+      }).sort((a, b) => Number(a.conflicting) - Number(b.conflicting) || b.score - a.score || b.support - a.support);
+      const comparable = ranked.filter(entry => !entry.conflicting);
+      const [leader, runnerUp] = comparable;
+      const first = leader?.score >= 2 && leader.score - (runnerUp?.score ?? 0) >= 2 ? leader : null;
+      const contenders = first ? comparable.slice(0, 2) : comparable.filter(entry => leader.score - entry.score < 2);
+      const resolved = new Set([...confirmed,...followups.keys()]);
+      if(followups.has('発汗あり')) ['発汗なし','自汗'].forEach(x=>resolved.add(x));
+      if (confirmed.has('発汗なし') || confirmed.has('発汗あり') || confirmed.has('自汗')) {
+        ['発汗なし', '発汗あり', '自汗'].forEach(sign => resolved.add(sign));
+      }
+      const unknown = new Map();
+      for (const {clues} of contenders) {
+        for (const clue of clues) {
+          if (!resolved.has(clue)) unknown.set(clue, (unknown.get(clue) ?? 0) + 1);
+        }
+      }
+      const next = [...unknown]
+        .filter(([, count]) => contenders.length === 1 || count < contenders.length)
+        .sort(([, a], [, b]) => Math.abs(contenders.length - 2 * a) - Math.abs(contenders.length - 2 * b))[0]?.[0];
+      const second = first && runnerUp?.score > 0 &&
+        runnerUp.score > (comparable[2]?.score ?? 0) ? runnerUp : null;
+      return {ranked, first, second, next};
+    }
+
+    function renderProfessionalCandidates(topic, answers) {
+      const list = document.querySelector('#professional-candidates');
+      const status = document.querySelector('#candidate-status');
+      list.replaceChildren();
+      status.textContent = '';
+      const {byName, confirmed} = formulaEvidence(topic, answers);
+      result.textContent = byName.size ? '' : '選んだ症状に対応する候補なし';
+      if (!byName.size) {document.querySelector('#followup').hidden=true;return;}
+      const conflict = sweatingConflict(confirmed);
+      if (conflict) ['発汗なし', '発汗あり', '自汗'].forEach(sign => confirmed.delete(sign));
+      const {ranked, first, second, next} = rankFormulas(byName, confirmed);
+
+      for (const entry of ranked) {
+        const item = appendText(list, 'li', '');
+        if (entry === first && !conflict) {
+          item.className = 'first-candidate';
+          appendText(item, 'strong', '第一候補（所見の一致）｜' + entry.name);
+          appendText(item, 'small', '決め手：' + entry.distinguishing.join('、'));
+        } else {
+          const label = entry === second && !conflict ? '次点候補｜' : '';
+          appendText(item, 'strong', label + entry.name);
+          const detail = entry.conflicting ? '入力した発汗の所見と不一致'
+            : entry.matches.length ? '一致：' + entry.matches.join('、') : '判別所見は未確認';
+          appendText(item, 'small', detail);
+        }
+        renderFormulaProfile(item, entry.name);
+      }
+
+      const message = conflict ? '第一候補を保留します。発汗の有無を確認してください。'
+        : first ? '' : '第一候補を絞れません。';
+      const box=document.querySelector('#followup');
+      box.replaceChildren();
+      const question=conflict ? '発汗あり' : first ? null : next==='発汗なし' ? '発汗あり' : next;
+      status.textContent=message;
+      box.hidden=!question && !followups.size && !!first;
+      if(box.hidden) return;
+      function refresh(){
+        renderProfessionalCandidates(topic,answers);
+        renderIntegratedResult(topic,answers);
+        status.scrollIntoView({block:'start'});
+      }
+      function action(parent,label,fn){
+        const btn=appendText(parent,'button',label);
+        btn.type='button';
+        btn.onclick=()=>{fn();refresh()};
+        return btn;
+      }
+      if(question){
+        appendText(box,'strong','次に確認したい所見');
+        appendText(box,'h3',question==='発汗あり'?'発症時の発汗':question);
+        const row=appendText(box,'div','');
+        row.className='choices';
+        for(const value of ['あり','なし','不明']){
+          action(row,value,()=>followups.set(question,value));
+        }
+        appendText(box,'p','「あり」は一致に加算。「なし」「不明」は加点せず次へ進みます。発汗の有無は対応する所見に反映します。');
+      }else if(!first) appendText(box,'strong','追加で比較できる所見はありません。候補を併記します。');
+      if(followups.size){
+        appendText(box,'p','確認済み　'+[...followups].map(([k,v])=> (k==='発汗あり'?'発症時の発汗':k)+'（'+v+'）').join(' ／ '));
+        action(box,'ひとつ戻す',()=>followups.delete([...followups.keys()].at(-1))).className='undo';
+        appendText(box,'p','問診に戻って結果を再表示すると追加回答はリセットされます。');
       }
     }
 
@@ -2252,34 +4938,37 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       const pulse = [...selectedPulses];
       const tongue = tongueFindings.filter(([id]) => tongueInputs.get(id).checked).map(([, name]) => name);
       const abdomen = selectedAbdomenLabels();
-      const extra = [...supportOptions.querySelectorAll('input:checked')].map(input => input.value);
+      const extra = selectedChecklist().filter(k=>!followups.has('発汗あり')||!['自汗','発汗あり','発汗なし'].includes(k));
+      for(const [k,v] of followups) extra.push('追加確認・'+(k==='発汗あり'?'発症時の発汗':k)+'：'+v);
       const report = document.querySelector('#integrated-findings');
       report.replaceChildren();
+      const constitution = document.querySelector('#constitution-profile').value;
+      appendText(report, 'p', '虚実：' + (constitution || '未評価'));
       appendText(report, 'p', '病脈：' + (pulse.join('、') || '未入力'));
+      showFormulaReference();
 
-      const confirmed = new Set([...extra, ...pulse, ...tongue]);
-      const abdominalIds = new Set([...findings.values()].flatMap(ids => [...ids]));
-      const abdominalTerms = {
-        rib:'胸脇苦満', splash:'振水音', full:'みぞおちのつかえ',
-        epiResistance:'みぞおちの抵抗・圧痛', lowerResistance:'下腹部の抵抗・圧痛', shofuku:'小腹急結'
-      };
-      for (const id of abdominalIds) {
-        if (abdominalTerms[id]) confirmed.add(abdominalTerms[id]);
-      }
-
-      const incompatible = new Set();
-      if (confirmed.has('発汗あり') && confirmed.has('発汗なし')) {
-        incompatible.add('発汗あり');
-        incompatible.add('発汗なし');
-      }
+      const confirmed = formulaEvidence(topic, answers).confirmed;
+      const incompatible = new Set(sweatingConflict(confirmed) ? ['発汗あり', '発汗なし', '自汗'] : []);
       const matched = signs => signs.filter(sign => confirmed.has(sign) && !incompatible.has(sign));
+      function makeOption(name) {
+        const clues = cluesForTopic(topic, name);
+        const profile = profileFor(name);
+        return {
+          name, matches:matched(clues),
+          questions:clues.filter(clue => (!confirmed.has(clue) && !followups.has(clue)) || incompatible.has(clue)),
+          reference:profile ? {
+            constitution:profile.constitution, partial:profile.partial, pulse:profile.pulse,
+            similar:profile.comparisons,
+            findings:profile.clues, match:profileMatch(profile)
+          } : null
+        };
+      }
+
       const ranked = activePatterns().map(([, name, signs, formulas], id) => {
         const terms = signs.split(',');
-        const options = formulas.split(',').map(formula => {
-          const clues = formulaData.get(formula)?.split(',') ?? [];
-          return {name:formula, matches:matched(clues), questions:clues.filter(clue => !confirmed.has(clue) || incompatible.has(clue))};
-        }).sort((a,b) => b.matches.length - a.matches.length);
-        return {id, name, matches:matched(terms), questions:terms.filter(term => !confirmed.has(term) || incompatible.has(term)), options};
+        const options = formulas.split(',').map(makeOption)
+          .sort((a,b) => b.matches.length - a.matches.length);
+        return {id, name, matches:matched(terms), questions:terms.filter(term => (!confirmed.has(term) && !followups.has(term)) || incompatible.has(term)), options};
       }).filter(pattern => pattern.matches.length || pattern.options.some(option => option.matches.length))
         .sort((a,b) => b.matches.length - a.matches.length || b.options[0].matches.length - a.options[0].matches.length);
 
@@ -2297,20 +4986,40 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         const evidence = [...new Set([...pattern.matches, ...pattern.options.flatMap(option => option.matches)])];
         appendText(item, 'p', '一致した所見：' + evidence.join('、'));
         appendText(item, 'p', '追加確認：' + (pattern.questions.slice(0, 4).join('、') || '一覧の所見は入力済み'));
-        const details = item.appendChild(document.createElement('details'));
-        appendText(details, 'summary', '方剤例と判別所見');
+        appendText(item, 'h4', '方剤例と判別所見');
         for (const option of pattern.options) {
-          appendText(details, 'p', option.name + '｜一致：' + (option.matches.join('、') || '未確認') +
+          appendText(item, 'p', option.name + '｜一致：' + (option.matches.join('、') || '未確認') +
             (option.questions.length ? '｜追加確認：' + option.questions.join('、') : ''));
+          renderFormulaProfile(item, option.name);
         }
       }
 
-      const allowAI = ranked.length > 0 && incompatible.size === 0;
+      const additional = rankFormulas(formulaEvidence(topic, answers).byName, confirmed).ranked
+        .filter(entry => entry.matches.length && !entry.conflicting)
+        .slice(0, 8).map(({name}) => makeOption(name));
+      const groups = ranked.slice(0, 11);
+      const represented = new Set(groups.flatMap(group => group.options.map(option => option.name)));
+      const extraOptions = additional.filter(option => !represented.has(option.name));
+      if (extraOptions.length) {
+        groups.push({id:activePatterns().length, name:'主訴に対応する方剤候補', matches:[], questions:[], options:extraOptions});
+      }
+      const allowAI = groups.length > 0 && incompatible.size === 0;
       modelButton.disabled = !allowAI;
       if (allowAI) {
         modelPayload = { topic:chapters.find(([number]) => String(number) === topicSelect.value)[1],
           interview:[...answers].filter(([key, value]) => !['topic', 'support'].includes(key) && typeof value === 'string').map(([, value]) => value),
-          extra, pulse, tongue, abdomen, candidates:ranked };
+          extra, pulse, tongue, abdomen, constitution, candidates:groups };
+        // Keep the request within the server's UTF-8 body limit.
+        while (new TextEncoder().encode(JSON.stringify(modelPayload)).length > 65536) {
+          const group = modelPayload.candidates.at(-1);
+          if (group.options.length > 1) group.options.pop();
+          else if (modelPayload.candidates.length > 1) modelPayload.candidates.pop();
+          else {
+            modelPayload = null;
+            modelButton.disabled = true;
+            break;
+          }
+        }
       }
     }
 
@@ -2328,10 +5037,11 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
           body:JSON.stringify(payload), signal:controller.signal
         });
         if (!response.ok) throw new Error('AI request failed');
-        const {order, checks} = await response.json();
+        const {order, checks, formulas = []} = await response.json();
         if (payload !== modelPayload || step !== 4) return;
         modelResult.replaceChildren();
         appendText(modelResult, 'p', 'AIによる比較順：' + order.map(id => payload.candidates.find(item => item.id === id).name).join(' → '));
+        if (formulas.length) appendText(modelResult, 'p', 'AIの方剤比較順：' + formulas.join(' → '));
         appendText(modelResult, 'p', '優先して確認する所見：' + (checks.join('、') || '候補の一致所見を確認してください。'));
       } catch {
         if (step === 4 && payload === modelPayload) modelResult.textContent = 'AIとの通信ができませんでした。資料との照合結果は上で確認できます。';
@@ -2342,6 +5052,17 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       }
     };
 
+    const formulaReference = document.querySelector('#formula-reference');
+    for (const name of [...formulaProfiles.keys()].sort((a,b) => a.localeCompare(b, 'ja'))) {
+      appendText(formulaReference, 'option', name);
+    }
+    const formulaReferenceDetail = document.querySelector('#formula-reference-detail');
+    function showFormulaReference() {
+      formulaReferenceDetail.replaceChildren();
+      renderFormulaProfile(formulaReferenceDetail, formulaReference.value);
+      if (formulaReferenceDetail.firstElementChild) formulaReferenceDetail.firstElementChild.open = true;
+    }
+    formulaReference.addEventListener('change', showFormulaReference);
     selectRegion('wall');
     renderQuestions();renderTiles();showStep(0);
   </script>
