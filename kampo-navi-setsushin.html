@@ -145,7 +145,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
 </head>
 <body>
   <main>
-    <header><h1>🌿 漢方ナビ</h1><p>あなたの体質と症状に寄り添う</p></header>
+    <header><h1>🌿 漢方ナビ</h1><small>方剤比較版 12.14 ｜ 89方剤の詳細</small><p>あなたの体質と症状に寄り添う</p></header>
 
     <label class="pro-switch" id="pro-switch">
       <span>プロフェッショナルモード <small id="pro-state" aria-hidden="true">オフ</small></span>
@@ -245,7 +245,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
 
       <section id="integrated-result" hidden>
         <h3>四診の照合</h3>
-        <p class="note">資料と入力所見を照合する学習用の診断支援です。</p>
+        <p class="note">学習用の所見比較です。第一候補は入力と登録所見の一致で決まります。治療効果や安全性の順位を示すものではありません。</p>
         <div id="integrated-findings"></div>
         <div id="integrated-patterns"></div>
         <details>
@@ -541,7 +541,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       [2, "苓桂朮甘湯", ["立ちくらみ", "動悸", "身体の重だるさ", "振水音"]],
       [2, "加味帰脾湯", ["ふらつき", "精神不安", "不眠", "疲れやすい"]],
       [2, "十全大補湯", ["病後の体力低下", "疲労倦怠感", "食欲不振"]],
-      [2, "六味地黄丸", ["足腰のだるさ", "手足のほてり", "寝汗", "頻尿"]],
+      [2, "六味丸", ["足腰のだるさ", "手足のほてり", "寝汗", "頻尿"]],
       [2, "八味地黄丸", ["足腰の冷えやだるさ", "腰痛", "頻尿"]],
       [4, "桂枝湯", ["かぜの初期", "発汗あり", "悪寒・悪風", "虚弱体質"]],
       [4, "葛根湯", ["かぜの初期", "発汗なし", "悪寒・悪風", "首や背中のこわばり"]],
@@ -603,14 +603,14 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       [35, "黄連解毒湯", ["目がさえる", "イライラ", "落ち着かない", "顔面紅潮", "紅舌", "黄苔舌"]],
       [35, "酸棗仁湯", ["心身の疲れ", "眠いが眠れない", "夢が多い", "めまい"]],
       [35, "加味帰脾湯", ["夢が多い", "顔色が白い", "食欲不振", "軟便・下痢", "動悸"]],
-      [35, "六味地黄丸", ["中途覚醒", "手足のほてり", "寝汗", "耳鳴り"]],
+      [35, "六味丸", ["中途覚醒", "手足のほてり", "寝汗", "耳鳴り"]],
       [35, "清心蓮子飲", ["中途覚醒", "動悸", "めまい", "頻尿", "残尿感"]],
       [36, "十全大補湯", ["病後の体力低下", "疲労倦怠感", "手足の冷え", "食欲不振"]],
       [36, "当帰芍薬散", ["手足の冷え", "経血の色が薄い", "めまい", "むくみ"]],
       [36, "桂枝茯苓丸", ["経血に血塊", "下腹部痛", "冷えのぼせ"]],
       [36, "加味逍遙散", ["月経前の不調", "イライラ", "精神不安", "のぼせ"]],
       [36, "八味地黄丸", ["足腰の冷えやだるさ", "頻尿", "経血量が少ない"]],
-      [36, "六味地黄丸", ["手足のほてり", "寝汗", "経血量が少ない", "頻尿"]],
+      [36, "六味丸", ["手足のほてり", "寝汗", "経血量が少ない", "頻尿"]],
     ];
 
     for (const [number, name, signs] of caseFindings) {
@@ -804,7 +804,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       document.querySelector('#candidate-status').hidden = !proMode.checked;
       renderAnswerSummary(topic, answers, fatigueMarkers, thermalMarkers);
       renderComparison(topic, [...fatigueMarkers, ...thermalMarkers]);
-      const symptomFormulas = new Set(topic.rules.map(rule => rule.name));
+      const symptomFormulas = new Set((proMode.checked ? comparisonRules(topic) : topic.rules).map(rule => rule.name));
       renderTongueResult(symptomFormulas);
       renderAbdomenResult(symptomFormulas);
       renderIntegratedResult(topic, answers);
@@ -1687,7 +1687,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "めまい",
     "腎精不足",
     "足腰の冷えやだるさ,耳鳴り,健忘,寝汗,手足のほてり",
-    "六味地黄丸,八味地黄丸"
+    "六味丸,八味地黄丸"
   ],
   [
     "肥満",
@@ -1765,7 +1765,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "不眠",
     "心腎不交",
     "中途覚醒,寝汗,手足のほてり,口渇,耳鳴り,紅舌",
-    "六味地黄丸,清心蓮子飲"
+    "六味丸,清心蓮子飲"
   ],
   [
     "不眠",
@@ -1813,7 +1813,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "女性",
     "肝腎陰虚",
     "手足のほてり,寝汗,経血量が少ない,亀裂舌",
-    "六味地黄丸"
+    "六味丸"
   ],
   [
     "女性",
@@ -2066,7 +2066,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     "月経前の不調,イライラ,のぼせ,便秘と下痢を繰り返す"
   ],
   [
-    "六味地黄丸",
+    "六味丸",
     "手足のほてり,寝汗,耳鳴り"
   ],
   [
@@ -2172,7 +2172,7 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
 ]);
     const hearingPage = document.querySelector('#hearing-page');
     const hearingOptions = document.querySelector('#hearing-options');
-    const hearingTerms = new Set(['空咳', '口臭', 'ため息', '腸鳴']);
+    const hearingTerms = new Set(['か細い声','空咳', '口臭', 'ため息', '腸鳴']);
     const abdominalTerms = {
       rib:'胸脇苦満', splash:'振水音', full:'みぞおちのつかえ',
       epiResistance:'みぞおちの抵抗・圧痛', lowerResistance:'下腹部の抵抗・圧痛', shofuku:'小腹急結'
@@ -2438,9 +2438,10 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         }
       }
       const topic = topics.get(topicSelect.value);
-      for (const {name} of topic.rules) {
+      for (const {name} of comparisonRules(topic)) {
         cluesForTopic(topic, name).forEach(sign => terms.add(sign));
-        for (const related of relatedProfiles(name)) {
+        for (const related of chapterExtras(topic) ? [] : relatedProfiles(name)) {
+          if(addedProfiles.has(related.name)) continue;
           related.profile.clues.forEach(sign => terms.add(sign));
         }
       }
@@ -4724,8 +4725,1563 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
   }
 }));
 
+    const addedProfiles = new Set();
+    for(const [name,data] of Object.entries({
+  "酸棗仁湯": {
+    "pages": "90–91",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "疲れきっているのに眠れない",
+      "夜に目が冴える",
+      "神経過敏",
+      "肌のつやが乏しい"
+    ],
+    "comparisons": [
+      [
+        "帰脾湯",
+        "顔色不良・貧血と不安"
+      ],
+      [
+        "加味帰脾湯",
+        "微熱や軽い胸脇苦満"
+      ],
+      [
+        "抑肝散",
+        "怒りっぽさと腹直筋緊張"
+      ],
+      [
+        "抑肝散加陳皮半夏",
+        "腹部の拍動と胃腸症状"
+      ],
+      [
+        "竹筎温胆湯",
+        "就寝時の咳"
+      ]
+    ]
+  },
+  "三黄瀉心湯": {
+    "pages": "88–89",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "力がある",
+    "pulseGroups": [
+      [
+        "実脈"
+      ]
+    ],
+    "clues": [
+      "のぼせ",
+      "顔面紅潮",
+      "焦燥感",
+      "便秘",
+      "胸やけ",
+      "心窩部の抵抗・圧痛"
+    ],
+    "comparisons": [
+      [
+        "黄連解毒湯",
+        "便秘がない"
+      ],
+      [
+        "桃核承気湯",
+        "左下腹部の強い圧痛"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "胸脇苦満と腹部の拍動"
+      ],
+      [
+        "釣藤散",
+        "起床時の頭痛"
+      ]
+    ]
+  },
+  "女神散": {
+    "pages": "194–195",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "のぼせ",
+      "めまい",
+      "動悸",
+      "不安",
+      "耳鳴り",
+      "月経不順",
+      "心下痞鞕"
+    ],
+    "comparisons": [
+      [
+        "加味逍遙散",
+        "体力低下と軽い胸脇苦満"
+      ],
+      [
+        "桂枝茯苓丸",
+        "臍下の圧痛と軽い精神症状"
+      ],
+      [
+        "桃核承気湯",
+        "便秘と左下腹部の強い圧痛"
+      ],
+      [
+        "温清飲",
+        "皮膚の乾燥"
+      ],
+      [
+        "当帰芍薬散",
+        "冷えとむくみ"
+      ]
+    ]
+  },
+  "麻子仁丸": {
+    "pages": "234–235",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "硬くコロコロした便",
+      "皮膚乾燥",
+      "病後の便秘",
+      "腹部膨満感"
+    ],
+    "comparisons": [
+      [
+        "潤腸湯",
+        "強い乾燥と腹壁の弛緩"
+      ],
+      [
+        "大黄甘草湯",
+        "便秘以外の症状が乏しい"
+      ],
+      [
+        "桂枝加芍薬大黄湯",
+        "他の下剤で腹痛"
+      ],
+      [
+        "調胃承気湯",
+        "腹壁の緊張"
+      ],
+      [
+        "大承気湯",
+        "強い腹満と口渇"
+      ]
+    ]
+  },
+  "潤腸湯": {
+    "pages": "114–115",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "著しい皮膚乾燥",
+      "腹壁の弛緩",
+      "糞塊を触れる",
+      "長期臥床中の便秘"
+    ],
+    "comparisons": [
+      [
+        "麻子仁丸",
+        "便の硬さが比較的軽い"
+      ],
+      [
+        "大黄甘草湯",
+        "体力中等度の習慣性便秘"
+      ],
+      [
+        "桂枝加芍薬大黄湯",
+        "他の下剤で腹痛"
+      ],
+      [
+        "調胃承気湯",
+        "腹壁の緊張"
+      ],
+      [
+        "大承気湯",
+        "腹力が強く口渇を伴う"
+      ]
+    ]
+  },
+  "大黄甘草湯": {
+    "pages": "150–151",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや虚"
+    ],
+    "pulse": "極端に弱い脈を除く",
+    "pulseGroups": [],
+    "clues": [
+      "軽度から中等度の習慣性便秘",
+      "便秘以外の症状が乏しい"
+    ],
+    "comparisons": [
+      [
+        "調胃承気湯",
+        "腹部膨満感"
+      ],
+      [
+        "桃核承気湯",
+        "月経異常と小腹急結"
+      ],
+      [
+        "潤腸湯・麻子仁丸",
+        "皮膚の乾燥と硬便"
+      ],
+      [
+        "桂枝加芍薬大黄湯",
+        "腹直筋緊張と下剤による腹痛"
+      ],
+      [
+        "大承気湯",
+        "強い腹壁緊張と口の乾き"
+      ]
+    ]
+  },
+  "大承気湯": {
+    "pages": "158–159",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "沈実",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "実脈"
+      ]
+    ],
+    "clues": [
+      "臍を中心に硬く強く張る",
+      "腹力が強い",
+      "頑固な便秘",
+      "口渇",
+      "興奮しやすい"
+    ],
+    "comparisons": [
+      [
+        "桃核承気湯",
+        "月経前の易怒と小腹急結"
+      ],
+      [
+        "調胃承気湯",
+        "腹満が軽く精神症状が乏しい"
+      ],
+      [
+        "潤腸湯・麻子仁丸",
+        "高齢者の兎糞状便"
+      ],
+      [
+        "三黄瀉心湯",
+        "赤ら顔と心窩部の圧痛"
+      ]
+    ]
+  },
+  "桂枝加芍薬大黄湯": {
+    "pages": "42–43",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "腹直筋緊張",
+      "腹部膨満感",
+      "腹痛",
+      "強いしぶり腹",
+      "他の下剤で腹痛が起きる",
+      "便秘"
+    ],
+    "comparisons": [
+      [
+        "桂枝加芍薬湯",
+        "便秘やしぶり腹が軽い"
+      ],
+      [
+        "小建中湯",
+        "より虚弱で持続する腹痛"
+      ],
+      [
+        "大建中湯",
+        "鼓腸と蠕動亢進"
+      ],
+      [
+        "麻子仁丸",
+        "乾燥と兎糞状便"
+      ]
+    ]
+  },
+  "桂枝加芍薬湯": {
+    "pages": "44–45",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間",
+      "虚"
+    ],
+    "pulse": "弱",
+    "pulseGroups": [
+      [
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "腹直筋緊張",
+      "腹部膨満感",
+      "腹痛",
+      "しぶり腹",
+      "下剤服用後の腹痛"
+    ],
+    "comparisons": [
+      [
+        "桂枝加芍薬大黄湯",
+        "便秘やしぶり腹が強い"
+      ],
+      [
+        "小建中湯",
+        "易疲労が目立つ"
+      ],
+      [
+        "大建中湯",
+        "腹壁が軟らかく鼓腸が強い"
+      ]
+    ]
+  },
+  "安中散": {
+    "pages": "2–3",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間",
+      "虚"
+    ],
+    "pulse": "沈弱",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "冷えや緊張で胃が痛む",
+      "胸やけ",
+      "消化不良",
+      "食欲不振",
+      "振水音",
+      "腹力が弱い"
+    ],
+    "comparisons": [
+      [
+        "人参湯",
+        "冷え・下痢・唾液過多"
+      ],
+      [
+        "茯苓飲",
+        "げっぷ"
+      ],
+      [
+        "平胃散",
+        "早食いで胃が張る"
+      ],
+      [
+        "柴胡桂枝湯",
+        "胸脇苦満と腹直筋緊張"
+      ],
+      [
+        "半夏瀉心湯",
+        "心下痞鞕と腹鳴"
+      ]
+    ]
+  },
+  "茯苓飲": {
+    "pages": "214–215",
+    "constitution": [
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "胃部膨満感",
+      "げっぷ",
+      "胸やけ",
+      "悪心",
+      "振水音"
+    ],
+    "comparisons": [
+      [
+        "六君子湯",
+        "食後の胃もたれと倦怠感"
+      ],
+      [
+        "四君子湯",
+        "胃腸の働きがさらに弱い"
+      ],
+      [
+        "人参湯",
+        "冷えと下痢"
+      ],
+      [
+        "安中散",
+        "胃痛"
+      ],
+      [
+        "半夏瀉心湯",
+        "口内炎と下痢"
+      ],
+      [
+        "茯苓飲合半夏厚朴湯",
+        "喉の違和感と抑うつ"
+      ]
+    ]
+  },
+  "黄連湯": {
+    "pages": "20–21",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "実",
+      "やや虚"
+    ],
+    "pulse": "弦",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ]
+    ],
+    "clues": [
+      "心窩部痛",
+      "心窩部の抵抗・圧痛",
+      "悪心",
+      "嘔吐",
+      "口臭",
+      "白苔",
+      "黄苔"
+    ],
+    "comparisons": [
+      [
+        "半夏瀉心湯",
+        "腹鳴が目立つ"
+      ],
+      [
+        "大柴胡湯",
+        "胸脇苦満と便秘"
+      ],
+      [
+        "柴胡桂枝湯",
+        "胸脇苦満と腹直筋緊張"
+      ],
+      [
+        "人参湯",
+        "四肢冷感と頻尿"
+      ]
+    ]
+  },
+  "麦門冬湯": {
+    "pages": "202–203",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "発作的に乾いた咳が出る",
+      "咳き込むと顔が赤くなる",
+      "少量の粘い痰",
+      "喉の乾燥"
+    ],
+    "comparisons": [
+      [
+        "半夏厚朴湯",
+        "喉の閉塞感と不安"
+      ],
+      [
+        "五虎湯・麻杏甘石湯",
+        "喘鳴・口渇・発汗"
+      ],
+      [
+        "清肺湯",
+        "膿性痰"
+      ],
+      [
+        "滋陰降火湯",
+        "夜間の咳と喉の発赤"
+      ],
+      [
+        "滋陰至宝湯",
+        "倦怠感と寝汗"
+      ],
+      [
+        "竹筎温胆湯",
+        "病後の咳と不眠"
+      ]
+    ]
+  },
+  "麻杏甘石湯": {
+    "pages": "230–231",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": "浮数（弱い脈に注意）",
+    "pulseGroups": [
+      [
+        "浮脈",
+        "数脈"
+      ]
+    ],
+    "clues": [
+      "強い咳",
+      "喘鳴",
+      "切れにくい粘い痰",
+      "口渇",
+      "自汗",
+      "熱感",
+      "腹直筋上部の緊張"
+    ],
+    "comparisons": [
+      [
+        "麻黄湯",
+        "無汗と悪寒・関節痛"
+      ],
+      [
+        "小青竜湯",
+        "水様痰と鼻水"
+      ],
+      [
+        "麦門冬湯",
+        "乾いた咳と咽頭乾燥"
+      ],
+      [
+        "五虎湯",
+        "さらに激しい咳"
+      ],
+      [
+        "神秘湯",
+        "軽い胸脇苦満"
+      ]
+    ]
+  },
+  "清肺湯": {
+    "pages": "144–145",
+    "constitution": [
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "長引く咳",
+      "粘い痰や膿性痰が多い",
+      "嗄声",
+      "咽頭痛"
+    ],
+    "comparisons": [
+      [
+        "麦門冬湯",
+        "喉の乾燥と発作性の咳"
+      ],
+      [
+        "滋陰至宝湯",
+        "痰が少なく切れやすい"
+      ],
+      [
+        "滋陰降火湯",
+        "夜間の咳と喉の乾燥"
+      ],
+      [
+        "五虎湯・麻杏甘石湯",
+        "強い咳と口渇・発汗"
+      ],
+      [
+        "竹筎温胆湯",
+        "病後の不眠・不安"
+      ]
+    ]
+  },
+  "柴朴湯": {
+    "pages": "84–85",
+    "constitution": [
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": "弦、ときに滑",
+    "pulseGroups": [
+      [
+        "弦脈"
+      ],
+      [
+        "滑脈"
+      ]
+    ],
+    "clues": [
+      "喉の異物感",
+      "喘鳴",
+      "軽い胸脇苦満",
+      "心窩部膨満感",
+      "不安",
+      "抑うつ傾向"
+    ],
+    "comparisons": [
+      [
+        "神秘湯",
+        "呼吸器症状が主体"
+      ],
+      [
+        "小青竜湯",
+        "水様痰と鼻水"
+      ],
+      [
+        "麻杏甘石湯",
+        "口渇と発汗"
+      ],
+      [
+        "五虎湯",
+        "より強い咳"
+      ],
+      [
+        "麦門冬湯",
+        "発作的な乾性咳嗽"
+      ]
+    ]
+  },
+  "五淋散": {
+    "pages": "70–71",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "長引く排尿痛",
+      "頻尿",
+      "残尿感",
+      "四肢冷感"
+    ],
+    "comparisons": [
+      [
+        "猪苓湯",
+        "比較的急性で冷えがない"
+      ],
+      [
+        "竜胆瀉肝湯",
+        "帯下や陰部のかゆみ"
+      ],
+      [
+        "清心蓮子飲",
+        "疲れると症状が悪化"
+      ],
+      [
+        "八味地黄丸",
+        "足腰の冷えと小腹不仁"
+      ]
+    ]
+  },
+  "竜胆瀉肝湯": {
+    "pages": "248–249",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "排尿痛",
+      "頻尿",
+      "残尿感",
+      "尿の濁り",
+      "帯下",
+      "陰部のかゆみ"
+    ],
+    "comparisons": [
+      [
+        "猪苓湯",
+        "生殖器症状が目立たない"
+      ],
+      [
+        "五淋散",
+        "慢性の経過と四肢冷感"
+      ],
+      [
+        "清心蓮子飲",
+        "胃腸虚弱で疲労時に悪化"
+      ],
+      [
+        "八味地黄丸・牛車腎気丸",
+        "下肢の冷えやしびれと小腹不仁"
+      ]
+    ]
+  },
+  "清心蓮子飲": {
+    "pages": "142–143",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": "沈弱で細い",
+    "pulseGroups": [
+      [
+        "沈脈",
+        "弱脈",
+        "細脈"
+      ]
+    ],
+    "clues": [
+      "疲れると排尿症状が悪化する",
+      "胃腸虚弱",
+      "全身倦怠感",
+      "神経過敏",
+      "口の乾き",
+      "四肢冷感"
+    ],
+    "comparisons": [
+      [
+        "猪苓湯・猪苓湯合四物湯",
+        "冷えが乏しく後者は皮膚乾燥や血尿を伴う"
+      ],
+      [
+        "五淋散",
+        "神経過敏が乏しい"
+      ],
+      [
+        "竜胆瀉肝湯",
+        "帯下や陰部のかゆみ"
+      ],
+      [
+        "八味地黄丸・牛車腎気丸",
+        "腰や下肢の症状と小腹不仁"
+      ]
+    ]
+  },
+  "五積散": {
+    "pages": "64–65",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや実",
+      "やや虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "寒さや湿気で腰や脚が痛む",
+      "下半身の冷え",
+      "上半身の熱感",
+      "下腹部痛",
+      "月経不順"
+    ],
+    "comparisons": [
+      [
+        "当帰四逆加呉茱萸生姜湯",
+        "末端の冷え"
+      ],
+      [
+        "当帰芍薬散",
+        "めまいとむくみ"
+      ],
+      [
+        "桂枝加朮附湯",
+        "胃腸虚弱と冷え"
+      ],
+      [
+        "八味地黄丸",
+        "下肢脱力と夜間頻尿"
+      ],
+      [
+        "加味逍遙散",
+        "精神不安"
+      ],
+      [
+        "桂枝茯苓丸",
+        "下腹部の圧痛"
+      ]
+    ]
+  },
+  "苓姜朮甘湯": {
+    "pages": "252–253",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": "沈",
+    "pulseGroups": [
+      [
+        "沈脈"
+      ]
+    ],
+    "clues": [
+      "腰から脚にかけての強い冷え",
+      "腰痛",
+      "頻尿",
+      "全身倦怠感",
+      "腹力が弱い",
+      "振水音"
+    ],
+    "comparisons": [
+      [
+        "当帰四逆加呉茱萸生姜湯",
+        "手足の先の冷えと下腹部痛"
+      ],
+      [
+        "当帰芍薬散",
+        "月経異常やむくみ"
+      ],
+      [
+        "八味地黄丸",
+        "下肢脱力と下腹部の緊張低下"
+      ]
+    ]
+  },
+  "芍薬甘草湯": {
+    "pages": "108–109",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "突然の筋肉のけいれん",
+      "こむら返り",
+      "腹直筋緊張"
+    ],
+    "comparisons": [
+      [
+        "桂枝加芍薬湯",
+        "手足の痛みがなく腹痛中心"
+      ],
+      [
+        "小建中湯",
+        "より虚弱で腹痛中心"
+      ],
+      [
+        "大建中湯",
+        "腹壁の緊張が弱く鼓腸を伴う"
+      ],
+      [
+        "大柴胡湯",
+        "便秘と強い胸脇苦満"
+      ]
+    ]
+  },
+  "麻杏薏甘湯": {
+    "pages": "232–233",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": "弱い脈に注意",
+    "pulseGroups": [],
+    "clues": [
+      "軽い関節の腫れ",
+      "緩やかな関節痛",
+      "筋肉痛"
+    ],
+    "comparisons": [
+      [
+        "麻黄湯",
+        "悪寒と無汗を伴う急性の痛み"
+      ],
+      [
+        "越婢加朮湯",
+        "浮腫・発汗・口渇"
+      ],
+      [
+        "薏苡仁湯",
+        "より慢性の経過"
+      ],
+      [
+        "桂枝加朮附湯",
+        "温めると軽快"
+      ],
+      [
+        "防已黄耆湯",
+        "多汗とむくみを伴う膝痛"
+      ]
+    ]
+  },
+  "白虎加人参湯": {
+    "pages": "212–213",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [
+      "実"
+    ],
+    "pulse": "洪大（表示のみ）",
+    "pulseGroups": [],
+    "clues": [
+      "強い口渇",
+      "多飲",
+      "尿量増加",
+      "発汗あり",
+      "ほてり",
+      "皮膚の発赤"
+    ],
+    "comparisons": [
+      [
+        "黄連解毒湯",
+        "口渇は軽くイライラがある"
+      ],
+      [
+        "八味地黄丸・牛車腎気丸",
+        "腰や脚の冷えと排尿異常"
+      ],
+      [
+        "消風散",
+        "湿潤と痂皮"
+      ],
+      [
+        "温清飲",
+        "乾燥が強く発汗や口渇が乏しい"
+      ]
+    ]
+  },
+  "消風散": {
+    "pages": "126–127",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "激しいかゆみ",
+      "滲出液が多い",
+      "かさぶた",
+      "夏に悪化する",
+      "口渇"
+    ],
+    "comparisons": [
+      [
+        "黄連解毒湯",
+        "赤みと熱感が強く滲出が少ない"
+      ],
+      [
+        "十味敗毒湯",
+        "化膿を繰り返す"
+      ],
+      [
+        "温清飲",
+        "冬に悪化し乾燥する"
+      ],
+      [
+        "白虎加人参湯",
+        "強い口渇と多飲・多尿"
+      ],
+      [
+        "治頭瘡一方",
+        "顔や頭の湿疹"
+      ]
+    ]
+  },
+  "茵蔯五苓散": {
+    "pages": "8–9",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "口渇",
+      "尿量減少",
+      "浮腫",
+      "かゆみ",
+      "軽い黄疸",
+      "振水音"
+    ],
+    "comparisons": [
+      [
+        "五苓散",
+        "かゆみを伴わない"
+      ],
+      [
+        "茵蔯蒿湯",
+        "便秘と心窩部膨満感"
+      ],
+      [
+        "柴苓湯",
+        "胸脇苦満"
+      ],
+      [
+        "胃苓湯",
+        "水様の下痢と嘔吐"
+      ]
+    ]
+  }
+})) {formulaProfiles.set(name,data);addedProfiles.add(name);}
+
+    for(const [name,p] of Object.entries({
+  "釣藤散": {
+    "pages": "170–171",
+    "constitution": [
+      "中間",
+      "やや虚"
+    ],
+    "partial": [],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "早朝の頭痛",
+      "慢性的な頭重感",
+      "肩こり",
+      "めまい",
+      "耳鳴り",
+      "のぼせ",
+      "目の充血"
+    ],
+    "comparisons": [
+      [
+        "抑肝散",
+        "怒りっぽさが強い"
+      ],
+      [
+        "柴胡加竜骨牡蛎湯",
+        "神経過敏と季肋部の抵抗・圧痛"
+      ],
+      [
+        "半夏白朮天麻湯",
+        "胃腸虚弱と四肢冷感・悪心"
+      ],
+      [
+        "五苓散",
+        "口渇や尿量減少を伴う場合や雨の前の頭痛"
+      ]
+    ]
+  },
+  "六味丸": {
+    "pages": "256–257",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間",
+      "虚"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "腰や脚の脱力感",
+      "下肢のしびれ",
+      "頻尿",
+      "排尿時の違和感",
+      "手足のほてり",
+      "小腹不仁",
+      "耳鳴り"
+    ],
+    "comparisons": [
+      [
+        "八味地黄丸",
+        "下半身の冷えや夜間尿が目立つ"
+      ],
+      [
+        "五苓散",
+        "小腹不仁がなく口渇や尿量減少に消化器症状を伴う"
+      ],
+      [
+        "猪苓湯",
+        "排尿痛や血尿が強く小腹不仁に乏しい"
+      ],
+      [
+        "清心蓮子飲",
+        "胃腸虚弱で疲れやすく腹部全体が軟らかい"
+      ],
+      [
+        "竜胆瀉肝湯",
+        "腹力が保たれ排尿痛などが強い"
+      ]
+    ]
+  },
+  "麻黄附子細辛湯": {
+    "pages": "228–229",
+    "constitution": [
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": "沈",
+    "pulseGroups": [
+      [
+        "沈脈"
+      ]
+    ],
+    "clues": [
+      "ぞくぞくする強い寒気",
+      "強い倦怠感",
+      "顔色が悪い",
+      "四肢冷感",
+      "微熱",
+      "水様性鼻汁",
+      "咽頭痛",
+      "咳"
+    ],
+    "comparisons": [
+      [
+        "小青竜湯",
+        "水様痰や鼻水が主体で冷えと脱力は軽い"
+      ],
+      [
+        "真武湯",
+        "振水音・下痢・体の揺れる感じが目立つ"
+      ],
+      [
+        "桂枝湯",
+        "悪寒が軽く自然発汗があり脈が浮弱"
+      ],
+      [
+        "麻黄湯",
+        "強い発熱と関節痛があり脈が浮いて力強い"
+      ]
+    ]
+  },
+  "防已黄耆湯": {
+    "pages": "220–221",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間"
+    ],
+    "pulse": null,
+    "pulseGroups": [],
+    "clues": [
+      "下肢のむくみ",
+      "色白で水太り",
+      "疲れやすい",
+      "汗をかきやすい",
+      "膝の痛み",
+      "尿量減少",
+      "腹部が膨満して軟らかい"
+    ],
+    "comparisons": [
+      [
+        "越婢加朮湯",
+        "筋肉が締まり口渇と尿量減少が強い"
+      ],
+      [
+        "桂枝加朮附湯",
+        "手足の冷えが強くむくみや多汗が乏しい"
+      ],
+      [
+        "防風通聖散",
+        "体力があり便秘を伴う"
+      ]
+    ]
+  },
+  "越婢加朮湯": {
+    "pages": "14–15",
+    "constitution": [
+      "実",
+      "やや実",
+      "中間"
+    ],
+    "partial": [],
+    "pulse": "浮実",
+    "pulseGroups": [
+      [
+        "浮脈",
+        "実脈"
+      ]
+    ],
+    "clues": [
+      "関節の腫れと熱感",
+      "関節痛",
+      "むくみ",
+      "自汗",
+      "口渇",
+      "尿量減少",
+      "まぶたの腫れ"
+    ],
+    "comparisons": [
+      [
+        "桂枝加朮附湯",
+        "胃腸虚弱と冷えがあり口渇や浮腫が乏しい"
+      ],
+      [
+        "薏苡仁湯",
+        "やや慢性で口渇や浮腫が乏しい"
+      ],
+      [
+        "防已黄耆湯",
+        "水太りで疲れやすく汗をかきやすい"
+      ],
+      [
+        "葛根湯",
+        "首から背中のこわばりが目立つ"
+      ],
+      [
+        "五苓散",
+        "消化器症状や頭痛・めまいを伴う"
+      ]
+    ]
+  },
+  "調胃承気湯": {
+    "pages": "168–169",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや実",
+      "やや虚"
+    ],
+    "pulse": "弱い脈に注意",
+    "pulseGroups": [],
+    "clues": [
+      "便秘",
+      "腹痛",
+      "腹部膨満感",
+      "腹壁の緊張"
+    ],
+    "comparisons": [
+      [
+        "大黄甘草湯",
+        "軽度から中等度の便秘"
+      ],
+      [
+        "桃核承気湯",
+        "臍周囲や左下腹部の圧痛と瘀血所見"
+      ],
+      [
+        "潤腸湯・麻子仁丸",
+        "乾燥や腹壁弛緩があり硬便が軽ければ麻子仁丸"
+      ],
+      [
+        "桂枝加芍薬大黄湯",
+        "虚証で他の下剤により腹痛"
+      ],
+      [
+        "大承気湯",
+        "強い腹力と硬便に口の乾きや興奮を伴う"
+      ]
+    ]
+  },
+  "麻黄湯": {
+    "pages": "226–227",
+    "constitution": [
+      "実",
+      "やや実"
+    ],
+    "partial": [],
+    "pulse": "浮・緊",
+    "pulseGroups": [
+      [
+        "浮脈",
+        "緊脈"
+      ]
+    ],
+    "clues": [
+      "かぜの初期",
+      "発汗なし",
+      "悪寒・悪風",
+      "発熱",
+      "強い関節痛",
+      "腰痛",
+      "頭痛",
+      "咳",
+      "喘鳴"
+    ],
+    "comparisons": [
+      [
+        "葛根湯",
+        "首から背中のこわばりが主体"
+      ],
+      [
+        "桂枝湯",
+        "胃腸が弱く自然発汗がある"
+      ],
+      [
+        "小青竜湯",
+        "微熱と水様痰や鼻水"
+      ],
+      [
+        "麻杏甘石湯",
+        "咳や喘鳴が強く口渇と発汗を伴う"
+      ],
+      [
+        "麻黄附子細辛湯",
+        "悪寒に比べ熱感が乏しく手足が冷える"
+      ]
+    ]
+  },
+  "桂枝湯": {
+    "pages": "50–51",
+    "constitution": [
+      "中間",
+      "やや虚",
+      "虚"
+    ],
+    "partial": [
+      "中間",
+      "虚"
+    ],
+    "pulse": "浮弱",
+    "pulseGroups": [
+      [
+        "浮脈",
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "かぜの初期",
+      "発汗あり",
+      "悪寒・悪風",
+      "微熱",
+      "頭重感",
+      "四肢痛",
+      "腹力が弱い",
+      "軽い腹直筋緊張"
+    ],
+    "comparisons": [
+      [
+        "葛根湯",
+        "発汗がなく首や背中がこわばる"
+      ],
+      [
+        "麻黄湯",
+        "発汗がなく強い腰痛や関節痛を伴う"
+      ],
+      [
+        "香蘇散",
+        "感冒症状は軽く胃腸の不調や抑うつ傾向がある"
+      ],
+      [
+        "麻黄附子細辛湯",
+        "強い悪寒と四肢冷感があり熱感は軽い"
+      ]
+    ]
+  },
+  "香蘇散": {
+    "pages": "60–61",
+    "constitution": [
+      "やや虚",
+      "虚"
+    ],
+    "partial": [],
+    "pulse": "弱",
+    "pulseGroups": [
+      [
+        "弱脈"
+      ]
+    ],
+    "clues": [
+      "かぜの初期",
+      "胃腸虚弱",
+      "抑うつ傾向",
+      "か細い声",
+      "食欲不振",
+      "軽い発熱と悪寒",
+      "振水音",
+      "腹力が弱い"
+    ],
+    "comparisons": [
+      [
+        "葛根湯",
+        "首や背中がこわばり発汗がない"
+      ],
+      [
+        "桂枝湯",
+        "自然発汗と身体痛を伴う"
+      ],
+      [
+        "参蘇飲",
+        "軽い咳や痰を伴う"
+      ],
+      [
+        "麻黄附子細辛湯",
+        "水様の鼻水と四肢冷感・倦怠感"
+      ],
+      [
+        "半夏厚朴湯",
+        "不安や動悸と喉の異物感"
+      ]
+    ]
+  },
+  "温清飲": {
+    "pages": "12–13",
+    "constitution": [
+      "やや実",
+      "中間",
+      "やや虚"
+    ],
+    "partial": [
+      "やや実",
+      "やや虚"
+    ],
+    "pulse": "一定せず。弱い脈に注意",
+    "pulseGroups": [],
+    "clues": [
+      "皮膚乾燥",
+      "のぼせ",
+      "不安",
+      "不眠",
+      "月経量が多い",
+      "月経不順"
+    ],
+    "comparisons": [
+      [
+        "黄連解毒湯",
+        "赤みや熱感が強く皮膚の乾燥が乏しい"
+      ],
+      [
+        "芎帰膠艾湯",
+        "出血に伴う貧血が目立ち皮膚症状に乏しい"
+      ],
+      [
+        "桂枝茯苓丸",
+        "下腹部の抵抗・圧痛が強い"
+      ],
+      [
+        "女神散",
+        "のぼせとめまいが目立ち皮膚症状に乏しい"
+      ],
+      [
+        "十味敗毒湯",
+        "化膿しやすい発疹と軽い胸脇苦満"
+      ],
+      [
+        "消風散",
+        "頑固な湿潤やかさぶたに口渇を伴う"
+      ],
+      [
+        "治頭瘡一方",
+        "頭や顔に滲出性の皮疹"
+      ]
+    ]
+  }
+})) {addedProfiles.add(name);formulaProfiles.set(name,p);}
+    const chapterClues = {
+      2:{五苓散:['回転性のめまい','雨の前に頭痛'],真武湯:['ふわふわするめまい','全身の冷え'],苓桂朮甘湯:['立ち上がるとめまい'],当帰芍薬散:['月経痛']},
+      3:{苓姜朮甘湯:[],五積散:[],人参湯:['みぞおちの冷え','食欲低下'],大建中湯:['へそ周りの冷え','腸の動きの異常'],真武湯:['全身の冷え','倦怠感']},
+      4:{麻黄湯:['発汗なし','強い関節痛'],桂枝湯:['発汗あり'],麻黄附子細辛湯:['ぞくぞくする強い寒気','四肢冷感'],香蘇散:['胃腸虚弱','抑うつ傾向']},
+      5:{小柴胡湯:['微熱','口が苦い'],小柴胡湯加桔梗石膏:['咽頭痛'],柴朴湯:['喉の異物感'],柴苓湯:['下痢','浮腫'],柴陥湯:['咳をすると胸が痛む'],柴胡桂枝湯:['回復期の上腹部痛']},
+      7:{麻杏甘石湯:[],柴朴湯:[],清肺湯:['粘い痰や膿性痰が多い'],麦門冬湯:['発作的に乾いた咳が出る']},
+      9:{芍薬甘草湯:['突然の筋肉のけいれん'],桃核承気湯:['便秘を伴う肩こり']},
+      10:{防已黄耆湯:['下肢のむくみ','色白で水太り'],越婢加朮湯:['関節の腫れと熱感','口渇'],麻杏薏甘湯:['軽い関節の腫れ']},
+      11:{麻杏薏甘湯:['冷えや夕方に悪化する顔面痛'],川芎茶調散:['顔面の神経痛']},
+      12:{苓姜朮甘湯:[],五積散:['起床時に腰痛'],牛車腎気丸:['下肢のしびれ'],疎経活血湯:['脚のだるさ'],当帰四逆加呉茱萸生姜湯:['手足の先の冷え']},
+      13:{茯苓飲:['げっぷ'],黄連湯:['心窩部痛'],人参湯:['みぞおちの冷え'],安中散:['冷えや緊張で胃が痛む']},
+      14:{大承気湯:['臍を中心に硬く強く張る'],桂枝加芍薬大黄湯:['強いしぶり腹'],麻子仁丸:['硬くコロコロした便'],潤腸湯:['著しい皮膚乾燥'],大黄甘草湯:['便秘以外の症状が乏しい'],桂枝加芍薬湯:['しぶり腹'],桃核承気湯:['左下腹部の強い圧痛'],調胃承気湯:['腹壁の緊張','腹部膨満感','便秘']},
+      15:{桂枝加芍薬湯:['しぶり腹'],真武湯:['全身の冷え','ふわふわするめまい'],人参湯:['みぞおちの冷え','食欲低下'],大建中湯:['へそ周りの冷え','腸の動きの異常'],黄芩湯:['発熱','腹痛','しぶり腹'],五苓散:['突然の嘔吐','口渇','自汗','尿量減少'],半夏瀉心湯:['腹鳴','悪心']},
+      17:{六味丸:['手足のほてり','小腹不仁'],五淋散:['長引く排尿痛'],竜胆瀉肝湯:['陰部のかゆみ'],清心蓮子飲:['疲れると排尿症状が悪化する'],苓姜朮甘湯:['腰から脚にかけての強い冷え'],八味地黄丸:['下肢脱力','夜間頻尿']},
+      20:{茵蔯五苓散:['尿量減少','浮腫']},
+      21:{白虎加人参湯:['強い口渇'],消風散:['滲出液が多い']},
+      22:{茵蔯五苓散:['尿量減少','浮腫'],白虎加人参湯:['強い口渇'],消風散:['夏に悪化する']},
+      23:{三黄瀉心湯:['顔面紅潮','便秘']},
+      30:{越婢加朮湯:['関節の腫れと熱感','口渇'],防已黄耆湯:['下肢のむくみ','色白で水太り'],茵蔯五苓散:['かゆみ','尿量減少']},
+      35:{柴胡加竜骨牡蛎湯:['悪夢','緊張が強い','動悸'],柴胡桂枝乾姜湯:['ストレスによる消耗','寝汗'],桂枝加竜骨牡蛎湯:['些細なことに驚きやすい'],補中益気湯:['日中の眠気','声が弱い'],酸棗仁湯:['疲れきっているのに眠れない'],加味帰脾湯:['考えすぎて眠れない'],抑肝散:['怒りっぽい'],抑肝散加陳皮半夏:['怒りっぽい','胃腸虚弱'],加味逍遙散:['ほてりを伴う気分の変動'],黄連解毒湯:['顔面紅潮'],三黄瀉心湯:['顔面紅潮','便秘']},
+      36:{女神散:['のぼせ','月経不順'],抑肝散:['月経前のイライラ'],芎帰膠艾湯:['月経量が多い']},
+      37:{温清飲:['皮膚乾燥','のぼせ'],女神散:['のぼせ','耳鳴り','動悸']}
+    };
+    function chapterExtras(topic){
+      return typeof chapters==='undefined'?null:chapterClues[chapters.find(row=>row[2]===topic)?.[0]];
+    }
+    function comparisonRules(topic){
+      const extras=chapterExtras(topic);
+      if(!extras) return topic.rules;
+      const existing=new Set(topic.rules.map(r=>r.name));
+      return [...topic.rules,...Object.keys(extras).filter(name=>!existing.has(name)).map(name=>({name,when:{}}))];
+    }
     function profileFor(name) {
-      return formulaProfiles.get(name.replaceAll('蠣', '蛎').replaceAll('龍', '竜')
+      return formulaProfiles.get(name.replaceAll('六味地黄丸','六味丸').replaceAll('竹茹温胆湯','竹筎温胆湯').replaceAll('蠣', '蛎').replaceAll('龍', '竜')
         .replaceAll('術', '朮').replaceAll('筍', '筎')
         .replaceAll('菌蔯', '茵蔯').replaceAll('茵陳', '茵蔯'));
     }
@@ -4759,6 +6315,10 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       appendText(details, 'p', '脈証：' + (profile.pulse || '資料に記載なし') +
         (match.pulse ? '｜入力と一致' : ''));
       appendText(details, 'p', '比較の目安：' + profile.clues.join('、'));
+      if(name==='六味丸') appendText(details,'p','別名　六味地黄丸');
+      if(name==='温清飲') appendText(details,'p','資料では腹証に特有の所見はなく、腹力が弱い場合は注意。');
+      if(name==='芍薬甘草湯') appendText(details,'p','書籍の注意事項：浮腫がある場合は使用を避ける。');
+      if(name==='麻杏甘石湯') appendText(details,'p','書籍の注意事項：胃腸が虚弱な場合は使用を避ける。');
       const comparisons = details.appendChild(document.createElement('ul'));
       for (const [other, distinction] of profile.comparisons) {
         appendText(comparisons, 'li', other + '：' + distinction);
@@ -4770,18 +6330,24 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
     function cluesForTopic(topic, name) {
       const general = formulaData.get(name)?.split(',') ?? [];
       const local = caseFindingsByTopic.get(topic)?.get(name) ?? [];
-      return [...new Set([...general, ...local, ...(profileFor(name)?.clues ?? [])])];
+      return [...new Set([...(chapterExtras(topic)?.[name] ?? []), ...general, ...local, ...(profileFor(name)?.clues ?? [])])];
     }
 
     function formulaEvidence(topic, answers) {
       const byName = new Map();
+      const extraSigns = chapterExtras(topic);
+      if(extraSigns){
+        const chapter = chapters.find(r=>r[2]===topic)[0];
+        byName.skipQuestion = new Set(({15:['下痢'],35:['不眠'],12:['腰痛'],2:['めまい'],10:['関節痛']})[chapter]||[]);
+        byName.preferred = new Set(Object.values(extraSigns).flat());
+      }
       const confirmed = new Set([...selectedChecklist(), ...selectedPhysicalFindings()]);
-      for (const rule of topic.rules) {
+      for (const rule of comparisonRules(topic)) {
         if (!byName.has(rule.name)) byName.set(rule.name, new Set(cluesForTopic(topic, rule.name)));
         const clues = byName.get(rule.name);
         // Reuse explicitly registered answers; an unanswered question contributes no evidence.
         for (const answer of Object.values(rule.when)) {
-          if (!unspecifiedAnswers.has(answer)) clues.add(answer);
+          if (!unspecifiedAnswers.has(answer) && (!chapterExtras(topic) || Object.entries(rule.when).every(([id,v])=>answers.get(id)===v))) clues.add(answer);
         }
       }
       for (const {id} of topic.questions) {
@@ -4805,7 +6371,8 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
         }
       }
       for (const name of [...byName.keys()]) {
-        for (const related of relatedProfiles(name)) {
+        for (const related of chapterExtras(topic) ? [] : relatedProfiles(name)) {
+          if(addedProfiles.has(related.name)) continue;
           if (!byName.has(related.name) && related.profile.clues.some(clue => confirmed.has(clue))) {
             byName.set(related.name, new Set(cluesForTopic(topic, related.name)));
           }
@@ -4847,12 +6414,14 @@ main{max-width:900px} header{background:#245b49;color:white;padding:20px;border-
       const unknown = new Map();
       for (const {clues} of contenders) {
         for (const clue of clues) {
-          if (!resolved.has(clue)) unknown.set(clue, (unknown.get(clue) ?? 0) + 1);
+          if (!resolved.has(clue) && !byName.skipQuestion?.has(clue)) unknown.set(clue, (unknown.get(clue) ?? 0) + 1);
         }
       }
       const next = [...unknown]
         .filter(([, count]) => contenders.length === 1 || count < contenders.length)
-        .sort(([, a], [, b]) => Math.abs(contenders.length - 2 * a) - Math.abs(contenders.length - 2 * b))[0]?.[0];
+        .sort(([x, a], [y, b]) => {
+          const priority = clue => byName.preferred?.has(clue) ? 0 : /脈$/.test(clue) ? 2 : 1;
+          return priority(x)-priority(y) || Math.abs(contenders.length - 2 * a) - Math.abs(contenders.length - 2 * b); })[0]?.[0];
       const second = first && runnerUp?.score > 0 &&
         runnerUp.score > (comparable[2]?.score ?? 0) ? runnerUp : null;
       return {ranked, first, second, next};
